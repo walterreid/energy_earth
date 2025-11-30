@@ -1,0 +1,30 @@
+{
+  "resources": {
+    "coal_vein": {
+      "totalFuel": 100,
+      "depletionMultiplier": 1.0,
+      "name": "Coal Vein"
+    },
+    "oil_pocket": {
+      "totalFuel": 150,
+      "depletionMultiplier": 1.0,
+      "name": "Oil Pocket"
+    },
+    "gas_deposit": {
+      "totalFuel": 200,
+      "depletionMultiplier": 1.0,
+      "name": "Gas Deposit"
+    },
+    "geothermal": {
+      "totalFuel": 10000,
+      "depletionMultiplier": 0.1,
+      "name": "Geothermal Source"
+    },
+    "uranium": {
+      "totalFuel": 500,
+      "depletionMultiplier": 1.0,
+      "name": "Uranium Deposit"
+    }
+  }
+}
+

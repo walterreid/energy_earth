@@ -1,0 +1,96 @@
+{
+  "worldId": "tutorial",
+  "name": "Getting Started",
+  "description": "Learn the basics of planetary management",
+  "difficulty": 1,
+  "startingResources": {
+    "money": 5000,
+    "researchPoints": 0
+  },
+  "victoryConditions": {
+    "poweredBuildings": 20,
+    "maxPollution": 15,
+    "timeLimit": null
+  },
+  "initialPlanet": {
+    "segments": [
+      {
+        "id": 0,
+        "type": "forest",
+        "treeVariant": "oak_1",
+        "subsurface": {
+          "type": "coal_vein",
+          "fuelRemaining": 100
+        },
+        "building": null,
+        "pollution": 0
+      },
+      {
+        "id": 1,
+        "type": "cleared",
+        "subsurface": {
+          "type": null,
+          "fuelRemaining": 0
+        },
+        "building": {
+          "type": "residential_house_1",
+          "primarySegment": 1,
+          "occupiedSegments": [1],
+          "powered": false,
+          "active": true,
+          "timeBuilt": 0
+        },
+        "pollution": 0
+      },
+      {
+        "id": 2,
+        "type": "forest",
+        "subsurface": {
+          "type": "oil_pocket",
+          "fuelRemaining": 150
+        },
+        "building": null,
+        "pollution": 0
+      },
+      {
+        "id": 3,
+        "type": "forest",
+        "subsurface": {
+          "type": "gas_deposit",
+          "fuelRemaining": 200
+        },
+        "building": null,
+        "pollution": 0
+      },
+      {
+        "id": 4,
+        "type": "cleared",
+        "subsurface": {
+          "type": "geothermal",
+          "fuelRemaining": 10000
+        },
+        "building": null,
+        "pollution": 0
+      },
+      {
+        "id": 5,
+        "type": "forest",
+        "subsurface": {
+          "type": "uranium",
+          "fuelRemaining": 500
+        },
+        "building": null,
+        "pollution": 0
+      }
+    ]
+  },
+  "unlockedTech": ["coal_plant"],
+  "tutorialSteps": [
+    {
+      "trigger": "game_start",
+      "message": "Welcome! Click a forest segment to begin.",
+      "highlightSegment": 0
+    }
+  ]
+}
+

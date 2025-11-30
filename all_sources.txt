@@ -1,0 +1,4995 @@
+================================================================================
+PROJECT SOURCE FILES
+================================================================================
+
+Total files captured: 50
+
+================================================================================
+
+
+================================================================================
+CATEGORY: Config (5 files)
+================================================================================
+
+
+--------------------------------------------------------------------------------
+FILE: .gitignore
+CATEGORY: Config
+EXTENSION: 
+--------------------------------------------------------------------------------
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: .gitignore
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: package.json
+CATEGORY: Config
+EXTENSION: .json
+--------------------------------------------------------------------------------
+
+{
+  "name": "power-planets",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "phaser": "^3.80.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "eventemitter3": "^5.0.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.43",
+    "@types/react-dom": "^18.2.17",
+    "@vitejs/plugin-react": "^4.2.1",
+    "typescript": "^5.3.3",
+    "vite": "^5.0.8"
+  }
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: package.json
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: tsconfig.json
+CATEGORY: Config
+EXTENSION: .json
+--------------------------------------------------------------------------------
+
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    /* Linting */
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src"],
+  "references": [{ "path": "./tsconfig.node.json" }]
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: tsconfig.json
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: tsconfig.node.json
+CATEGORY: Config
+EXTENSION: .json
+--------------------------------------------------------------------------------
+
+{
+  "compilerOptions": {
+    "composite": true,
+    "skipLibCheck": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowSyntheticDefaultImports": true
+  },
+  "include": ["vite.config.ts"]
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: tsconfig.node.json
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: vite.config.ts
+CATEGORY: Config
+EXTENSION: .ts
+--------------------------------------------------------------------------------
+
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    port: 3000
+  }
+})
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: vite.config.ts
+--------------------------------------------------------------------------------
+
+
+================================================================================
+CATEGORY: Documentation (2 files)
+================================================================================
+
+
+--------------------------------------------------------------------------------
+FILE: ENERGY_EARTH_GAME_DESIGN.md
+CATEGORY: Documentation
+EXTENSION: .md
+--------------------------------------------------------------------------------
+
+Power Planets - Complete Game Design Document
+Version 2.0 - Real-Time System Specification
+Table of Contents
+1. Executive Summary
+2. Technical Architecture
+3. File Structure
+4. Data Schemas
+5. Game Systems
+6. UI/UX Flow
+7. Asset Specifications
+8. Implementation Phases
+9. Design Q&A & Nuances
+
+1. Executive Summary
+Core Concept
+A browser-based planetary management game where players balance energy production, city growth, and environmental health across 64 tile segments in REAL-TIME.
+
+🚨 CRITICAL: This is a REAL-TIME incremental/idle game, NOT turn-based.
+
+Key Mechanics
+* Unified planet model: Single continuous 2D circular planet with zoom/rotation (zoomed out = full circle, zoomed in = top arc)
+* Real-time resource economy: Money, Power, Pollution (continuous generation/consumption)
+* Progression: Technology tree unlocks cleaner/better buildings
+* Win condition: Power X buildings with Y pollution threshold (checked every 5 seconds)
+* Time controls: Pause, 1x, 2x, 5x speed
+Target Session Length
+30 minutes per scenario
+Technical Stack
+* Game Engine: Phaser 3 (rendering, physics, input)
+* UI Framework: React 18 (HUD, menus, overlays)
+* State Management: React Context + useReducer
+* Build Tool: Vite
+* Language: TypeScript
+* Game Loop: 60 FPS visual updates, 1 second economic ticks
+* Display: Full screen canvas (window.innerWidth × window.innerHeight, scales with window resize)
+
+2. Technical Architecture
+Component Hierarchy
+App (React)
+├── GameStateProvider (Context)
+├── MenuSystem
+│   ├── MainMenu
+│   │   ├── NewGameButton
+│   │   ├── ContinueButton (if save exists)
+│   │   └── SettingsButton
+│   ├── PlanetNameModal
+│   └── PauseMenu
+│       ├── ResumeButton
+│       ├── ResearchTreeOverlay
+│       ├── SaveButton
+│       └── MainMenuButton
+├── GameHUD
+│   ├── ResourceDisplay (Money, Power, Pollution, Research)
+│   ├── TimeDisplay (Game time MM:SS)
+│   ├── TimeControls (Pause, 1x, 2x, 5x)
+│   └── ZoomControls
+├── PhaserGame (Canvas Container)
+│   └── [Phaser handles all rendering]
+└── InteractionPanels
+    ├── SegmentDetailPanel
+    ├── BuildMenuPanel
+    └── TechTreeOverlay
+State Management Pattern
+// Global game state structure
+interface GameState {
+  meta: {
+    planetName: string;
+    gameTime: number; // Total seconds elapsed
+    timeSpeed: 1 | 2 | 5; // Game speed multiplier
+    isPaused: boolean;
+    currentView: 'circle' | 'arc';
+    selectedSegment: number | null;
+  };
+  resources: {
+    money: number;
+    power: { generated: number; consumed: number };
+    pollution: number; // Total planet pollution
+    researchPoints: number;
+  };
+  planet: {
+    segments: Segment[64];
+    rotation: number; // 0-63
+    zoom: number; // 0.5, 1, 2
+  };
+  tech: {
+    unlockedIds: string[];
+  };
+  ui: {
+    showBuildMenu: boolean;
+    showTechTree: boolean;
+  };
+}
+Phaser ↔ React Communication
+// Event bus pattern
+window.gameEvents = new EventEmitter();
+
+// Phaser emits:
+gameEvents.emit('segment:clicked', segmentId);
+gameEvents.emit('zoom:changed', newZoom);
+
+// React listens:
+useEffect(() => {
+  const handler = (id) => dispatch({ type: 'SELECT_SEGMENT', id });
+  gameEvents.on('segment:clicked', handler);
+  return () => gameEvents.off('segment:clicked', handler);
+}, []);
+
+// React triggers Phaser:
+gameEvents.emit('camera:zoom', 'in');
+gameEvents.emit('planet:rotate', direction);
+
+Real-Time Game Loop
+// Core game loop runs at 60 FPS, economic updates every 1 second
+const gameLoop = (deltaTime: number) => {
+  if (gameState.meta.isPaused) return;
+  
+  const timeMultiplier = gameState.meta.timeSpeed;
+  const scaledDelta = deltaTime * timeMultiplier;
+  
+  // Economic updates (every 1 second)
+  if (accumulatedTime >= 1000) {
+    // 1. Generate income from powered buildings
+    buildings.forEach(b => {
+      if (b.powered) {
+        money += b.incomePerMinute / 60; // Convert per-minute to per-second
+      }
+    });
+    
+    // 2. Consume fuel continuously
+    powerPlants.forEach(p => {
+      if (p.fuelRemaining > 0 && p.active) {
+        p.fuelRemaining -= p.fuelConsumptionRate / 60; // Per second
+        if (p.fuelRemaining <= 0) {
+          p.active = false; // Shut down when depleted
+        }
+      }
+    });
+    
+    // 3. Generate pollution
+    powerPlants.forEach(p => {
+      if (p.active) {
+        const segment = getSegment(p.primarySegment);
+        segment.pollution += p.pollutionPerMinute / 60;
+      }
+    });
+    
+    // 4. Apply tree mitigation
+    applyTreeMitigation();
+    
+    // 5. Spread pollution (every 10 seconds)
+    if (gameTime % 10 === 0) {
+      diffusePollution();
+    }
+    
+    // 6. Generate research points
+    researchPoints += poweredBuildings.length * 0.1 / 60; // 0.1 per building per minute
+    
+    // 7. Check victory conditions (every 5 seconds)
+    if (gameTime % 5 === 0) {
+      checkVictoryConditions();
+    }
+    
+    accumulatedTime = 0;
+  }
+  
+  accumulatedTime += scaledDelta;
+  gameState.meta.gameTime += scaledDelta / 1000; // Track in seconds
+};
+
+3. File Structure
+power-planets/
+├── public/
+│   ├── assets/
+│   │   ├── images/
+│   │   │   ├── surface/
+│   │   │   │   ├── trees/
+│   │   │   │   │   ├── oak_1.png          # 64x80px
+│   │   │   │   │   ├── oak_2.png          # 64x80px
+│   │   │   │   │   ├── pine_1.png         # 64x80px
+│   │   │   │   │   └── palm_1.png         # 64x80px
+│   │   │   │   ├── rocks/
+│   │   │   │   │   ├── small.png          # 48x48px
+│   │   │   │   │   ├── medium.png         # 72x64px
+│   │   │   │   │   └── large.png          # 96x80px
+│   │   │   │   ├── buildings/
+│   │   │   │   │   ├── residential/
+│   │   │   │   │   │   ├── house_1.png    # 96x64px
+│   │   │   │   │   │   ├── house_2.png    # 96x64px
+│   │   │   │   │   │   └── apartment.png  # 128x96px
+│   │   │   │   │   ├── commercial/
+│   │   │   │   │   │   ├── shop.png       # 96x72px
+│   │   │   │   │   │   └── office.png     # 128x96px
+│   │   │   │   │   └── power/
+│   │   │   │   │       ├── coal_plant.png # 160x120px
+│   │   │   │   │       ├── gas_plant.png  # 160x120px
+│   │   │   │   │       ├── solar_farm.png # 128x80px
+│   │   │   │   │       ├── wind_turbine.png # 64x128px
+│   │   │   │   │       └── fusion.png     # 192x144px
+│   │   │   ├── subsurface/
+│   │   │   │   ├── coal_vein.png          # 32x32px
+│   │   │   │   ├── oil_pocket.png         # 32x32px
+│   │   │   │   ├── gas_deposit.png        # 32x32px
+│   │   │   │   ├── geothermal.png         # 40x40px (animated)
+│   │   │   │   └── uranium.png            # 32x32px
+│   │   │   ├── ui/
+│   │   │   │   ├── segment_highlight.png  # 128x128px (alpha)
+│   │   │   │   ├── power_indicator.png    # 16x16px
+│   │   │   │   ├── pollution_particle.png # 8x8px
+│   │   │   │   └── icons/
+│   │   │   │       ├── money.png          # 24x24px
+│   │   │   │       ├── power.png          # 24x24px
+│   │   │   │       ├── pollution.png      # 24x24px
+│   │   │   │       └── research.png       # 24x24px
+│   │   │   └── backgrounds/
+│   │   │       ├── crust_texture.png      # 256x256px (tileable)
+│   │   │       ├── core_glow.png          # 512x512px (radial)
+│   │   │       └── space_bg.png           # 1920x1080px
+│   │   └── audio/ (future)
+│   ├── data/
+│   │   ├── worlds/
+│   │   │   ├── tutorial.json
+│   │   │   ├── scenario_01.json
+│   │   │   └── sandbox.json
+│   │   ├── buildings.json
+│   │   ├── tech_tree.json
+│   │   ├── subsurface_resources.json
+│   │   └── subsurface_patterns.json
+│   └── fonts/ (optional)
+├── src/
+│   ├── main.tsx                    # Entry point
+│   ├── App.tsx                     # Root component
+│   ├── game/
+│   │   ├── PhaserGame.tsx          # Phaser canvas wrapper
+│   │   ├── scenes/
+│   │   │   ├── PreloadScene.ts     # Asset loading
+│   │   │   ├── MainScene.ts        # Core gameplay
+│   │   │   └── UIScene.ts          # Phaser UI overlay (optional)
+│   │   ├── entities/
+│   │   │   ├── Planet.ts           # Planet rendering logic
+│   │   │   ├── Segment.ts          # Individual segment
+│   │   │   └── Building.ts         # Building sprite management
+│   │   └── utils/
+│   │       ├── geometry.ts         # Circle/arc math
+│   │       └── assetLoader.ts      # Dynamic image loading
+│   ├── components/
+│   │   ├── menus/
+│   │   │   ├── MainMenu.tsx
+│   │   │   ├── PauseMenu.tsx
+│   │   │   └── PlanetNameModal.tsx
+│   │   ├── hud/
+│   │   │   ├── ResourceDisplay.tsx
+│   │   │   ├── TimeDisplay.tsx
+│   │   │   ├── TimeControls.tsx
+│   │   │   └── ZoomControls.tsx
+│   │   ├── panels/
+│   │   │   ├── SegmentDetail.tsx
+│   │   │   ├── BuildMenu.tsx
+│   │   │   └── TechTree.tsx
+│   │   └── shared/
+│   │       ├── Button.tsx
+│   │       └── Modal.tsx
+│   ├── context/
+│   │   ├── GameStateContext.tsx    # Global state
+│   │   └── gameReducer.ts          # State mutations
+│   ├── hooks/
+│   │   ├── useGameState.ts
+│   │   ├── useSaveLoad.ts
+│   │   └── usePhaserEvents.ts
+│   ├── types/
+│   │   ├── game.types.ts
+│   │   ├── world.types.ts
+│   │   └── building.types.ts
+│   └── styles/
+│       ├── global.css
+│       └── components/ (CSS modules)
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
+└── README.md
+
+4. Data Schemas
+4.1 World Data (worlds/*.json)
+{
+  "worldId": "tutorial",
+  "name": "Getting Started",
+  "description": "Learn the basics of planetary management",
+  "difficulty": 1,
+  "startingResources": {
+    "money": 5000,
+    "researchPoints": 0
+  },
+  "victoryConditions": {
+    "poweredBuildings": 20,
+    "maxPollution": 15,
+    "timeLimit": null // Optional: seconds (null = no limit)
+  },
+  "initialPlanet": {
+    "segments": [
+      {
+        "id": 0,
+        "type": "forest",
+        "treeVariant": "oak_1",
+        "subsurface": {
+          "type": "coal_vein",
+          "fuelRemaining": 100
+        },
+        "building": null,
+        "pollution": 0
+      },
+      {
+        "id": 1,
+        "type": "cleared",
+        "subsurface": {
+          "type": null,
+          "fuelRemaining": 0
+        },
+        "building": {
+          "type": "residential_house_1",
+          "primarySegment": 1,
+          "occupiedSegments": [1],
+          "powered": false,
+          "active": true,
+          "timeBuilt": 0
+        },
+        "pollution": 0
+      }
+      // ... 62 more segments
+    ]
+  },
+  "unlockedTech": ["coal_plant"],
+  "tutorialSteps": [
+    {
+      "trigger": "game_start",
+      "message": "Welcome! Click a forest segment to begin.",
+      "highlightSegment": 0
+    }
+    // ... more steps
+  ]
+}
+4.2 Building Definitions (buildings.json)
+{
+  "buildings": [
+    {
+      "id": "residential_house_1",
+      "name": "Small House",
+      "category": "residential",
+      "cost": 1000,
+      "powerConsumption": 1,
+      "incomePerMinute": 50,
+      "pollutionPerMinute": 0,
+      "segmentsOccupied": 1,
+      "primarySegment": null, // Set on placement
+      "occupiedSegments": [], // Set on placement
+      "image": "surface/buildings/residential/house_1.png",
+      "requiresTech": null
+    },
+    {
+      "id": "residential_house_2",
+      "name": "Large House",
+      "category": "residential",
+      "cost": 2500,
+      "powerConsumption": 1,
+      "incomePerMinute": 150,
+      "pollutionPerMinute": 0,
+      "segmentsOccupied": 1,
+      "image": "surface/buildings/residential/house_2.png",
+      "requiresTech": "habitation_1"
+    },
+    {
+      "id": "residential_apartment",
+      "name": "Apartment Complex",
+      "category": "residential",
+      "cost": 5000,
+      "powerConsumption": 2,
+      "incomePerMinute": 400,
+      "pollutionPerMinute": 0.1,
+      "segmentsOccupied": 1,
+      "image": "surface/buildings/residential/apartment.png",
+      "requiresTech": "habitation_2"
+    },
+    {
+      "id": "power_coal_1",
+      "name": "Coal Plant",
+      "category": "power",
+      "cost": 2500,
+      "powerGeneration": 5,
+      "powerRange": 3,
+      "pollutionPerMinute": 2,
+      "fuelType": "coal",
+      "fuelConsumptionRate": 1.0, // Units per minute
+      "segmentsOccupied": 2,
+      "image": "surface/buildings/power/coal_plant.png",
+      "requiresTech": "coal_plant"
+    },
+    {
+      "id": "power_gas_1",
+      "name": "Gas Plant",
+      "category": "power",
+      "cost": 4000,
+      "powerGeneration": 5,
+      "powerRange": 3,
+      "pollutionPerMinute": 1,
+      "fuelType": "gas",
+      "fuelConsumptionRate": 1.0,
+      "segmentsOccupied": 2,
+      "image": "surface/buildings/power/gas_plant.png",
+      "requiresTech": "gas_power"
+    },
+    {
+      "id": "power_solar_1",
+      "name": "Solar Farm",
+      "category": "power",
+      "cost": 5000,
+      "powerGeneration": 3,
+      "powerRange": 2,
+      "pollutionPerMinute": 0,
+      "fuelType": null,
+      "fuelConsumptionRate": 0,
+      "segmentsOccupied": 2,
+      "image": "surface/buildings/power/solar_farm.png",
+      "requiresTech": "solar_power"
+    }
+    // ... more buildings
+  ]
+}
+4.3 Tech Tree (tech_tree.json)
+{
+  "nodes": [
+    {
+      "id": "coal_plant",
+      "name": "Coal Power",
+      "description": "Basic power generation using coal",
+      "cost": 0,
+      "prerequisites": [],
+      "unlocks": ["power_coal_1"],
+      "branch": "energy"
+    },
+    {
+      "id": "gas_power",
+      "name": "Natural Gas",
+      "description": "Cleaner than coal, 50% less pollution",
+      "cost": 1000,
+      "prerequisites": ["coal_plant"],
+      "unlocks": ["power_gas_1"],
+      "branch": "energy"
+    },
+    {
+      "id": "solar_power",
+      "name": "Solar Energy",
+      "description": "Clean renewable energy from the sun",
+      "cost": 2000,
+      "prerequisites": ["gas_power"],
+      "unlocks": ["power_solar_1"],
+      "branch": "energy"
+    },
+    {
+      "id": "pollution_filter_1",
+      "name": "Basic Filters",
+      "description": "Reduce pollution from all plants by 25%",
+      "cost": 1500,
+      "prerequisites": ["coal_plant"],
+      "unlocks": [],
+      "branch": "pollution",
+      "effect": {
+        "type": "pollution_reduction",
+        "value": 0.25
+      }
+    },
+    {
+      "id": "building_capacity_1",
+      "name": "Efficient Design",
+      "description": "Buildings consume 20% less power",
+      "cost": 1200,
+      "prerequisites": [],
+      "unlocks": [],
+      "branch": "infrastructure",
+      "effect": {
+        "type": "power_efficiency",
+        "value": 0.20
+      }
+    }
+    // ... more nodes
+  ],
+  "branches": [
+    {
+      "id": "energy",
+      "name": "Energy Production",
+      "color": "#FFD700"
+    },
+    {
+      "id": "pollution",
+      "name": "Pollution Control",
+      "color": "#00FF00"
+    },
+    {
+      "id": "infrastructure",
+      "name": "Infrastructure",
+      "color": "#00BFFF"
+    }
+  ]
+}
+4.4 Subsurface Resource Definitions (subsurface_resources.json)
+{
+  "resources": {
+    "coal_vein": {
+      "totalFuel": 100,
+      "depletionMultiplier": 1.0,
+      "name": "Coal Vein"
+    },
+    "oil_pocket": {
+      "totalFuel": 150,
+      "depletionMultiplier": 1.0,
+      "name": "Oil Pocket"
+    },
+    "gas_deposit": {
+      "totalFuel": 200,
+      "depletionMultiplier": 1.0,
+      "name": "Gas Deposit"
+    },
+    "geothermal": {
+      "totalFuel": 10000,
+      "depletionMultiplier": 0.1,
+      "name": "Geothermal Source"
+    },
+    "uranium": {
+      "totalFuel": 500,
+      "depletionMultiplier": 1.0,
+      "name": "Uranium Deposit"
+    }
+  }
+}
+
+4.5 Subsurface Patterns (subsurface_patterns.json)
+{
+  "patterns": {
+    "balanced": {
+      "coal_vein": { "min": 8, "max": 12, "clustered": true },
+      "oil_pocket": { "min": 6, "max": 10, "clustered": true },
+      "gas_deposit": { "min": 5, "max": 8, "clustered": false },
+      "geothermal": { "min": 2, "max": 4, "clustered": false },
+      "uranium": { "min": 1, "max": 2, "clustered": true }
+    },
+    "coal_rich": {
+      "coal_vein": { "min": 15, "max": 20, "clustered": true },
+      "oil_pocket": { "min": 3, "max": 5, "clustered": true },
+      "geothermal": { "min": 1, "max": 2, "clustered": false }
+    }
+  }
+}
+4.6 Save Game Format (localStorage)
+{
+  "saveVersion": "2.0",
+  "timestamp": "2025-11-29T19:30:00Z",
+  "worldId": "tutorial",
+  "planetName": "New Earth",
+  "gameTime": 1250.5, // Total seconds elapsed
+  "gameState": {
+    // Full GameState object as defined in architecture
+  }
+}
+
+5. Game Systems
+5.1 Segment System
+Segment States:
+1. Forest - Natural state, can harvest
+2. Cleared - Ready to build
+3. Built - Contains structure
+Segment Properties:
+interface Segment {
+  id: number; // 0-63
+  type: 'forest' | 'cleared' | 'built';
+  
+  // If forest
+  treeVariant?: string; // 'oak_1', 'pine_1', etc.
+  rockType?: string; // 'small', 'medium', 'large'
+  
+  // If built
+  building?: {
+    type: string; // Building ID from buildings.json
+    primarySegment: number; // Lower ID of occupied segments
+    occupiedSegments: number[]; // All segment IDs this building occupies
+    powered: boolean;
+    active: boolean; // For power plants: true if fuel available
+    fuelRemaining?: number; // For power plants: remaining fuel
+    timeBuilt: number; // Game time when built (seconds)
+  };
+  
+  // Always present
+  subsurface: {
+    type: string | null; // Resource type ('coal_vein', 'oil_pocket', etc.)
+    fuelRemaining: number; // Remaining fuel units (0 if no resource)
+  };
+  pollution: number; // Local pollution (no hard cap, but visual tiers)
+}
+Harvesting Rules:
+* Trees: Cost $500, clears segment, grants 1 research point (instant)
+* Rocks: Cost $1000 (harder to clear)
+* Subsurface resources: Always visible, never destroyed. Power plants extract fuel from occupied segments only.
+
+5.2 Power System
+Power Flow:
+1. Each active power plant generates X power (only if fuel available)
+2. Power affects segments within range (left/right from plant, wraps around)
+3. Buildings within range consume power
+4. Buildings powered = active (generate income, count toward victory)
+5. Buildings unpowered = inactive (no income, red indicator)
+
+Power Allocation Algorithm (Priority System):
+function allocatePower(segments: Segment[], powerPlants: Building[]): void {
+  // Reset all buildings to unpowered
+  segments.forEach(seg => {
+    if (seg.building && seg.building.type !== 'power') {
+      seg.building.powered = false;
+    }
+  });
+  
+  // Process each power plant
+  powerPlants.forEach(plant => {
+    if (!plant.active || plant.fuelRemaining <= 0) return;
+    
+    let remainingPower = plant.powerGeneration;
+    const plantSegment = plant.primarySegment;
+    
+    // Find all buildings in range, sorted by distance (closest first)
+    const inRange = segments
+      .map((seg, idx) => ({ seg, idx }))
+      .filter(({ seg, idx }) => {
+        if (!seg.building || seg.building.type === 'power') return false;
+        return isInPowerRange(plantSegment, idx, plant.powerRange);
+      })
+      .sort((a, b) => {
+        const distA = getDistance(plantSegment, a.idx);
+        const distB = getDistance(plantSegment, b.idx);
+        if (distA !== distB) return distA - distB;
+        return a.idx - b.idx; // Tie-breaker: lower segment ID
+      });
+    
+    // Allocate power to closest buildings first
+    inRange.forEach(({ seg }) => {
+      const consumption = getBuildingData(seg.building.type).powerConsumption;
+      if (remainingPower >= consumption && !seg.building.powered) {
+        seg.building.powered = true;
+        remainingPower -= consumption;
+      }
+    });
+  });
+}
+
+Range Calculation:
+function isInPowerRange(plantSegment: number, buildingSegment: number, range: number): boolean {
+  const distance = Math.min(
+    Math.abs(plantSegment - buildingSegment),
+    64 - Math.abs(plantSegment - buildingSegment) // Wrap around
+  );
+  return distance <= range;
+}
+
+function getDistance(segmentA: number, segmentB: number): number {
+  return Math.min(
+    Math.abs(segmentA - segmentB),
+    64 - Math.abs(segmentA - segmentB)
+  );
+}
+
+Visual Indicators:
+* Power plant selected → Static green highlight on all segments in range
+* When selecting existing plant → Animated electricity particles from plant → powered buildings
+* Unpowered building in range → Gray outline (no particles)
+* Unpowered building out of range → No indicator
+* Powered building → Green checkmark icon + animated particles
+
+5.3 Pollution System
+Pollution Sources (per minute):
+* Coal plant: +2 per minute (when active)
+* Gas plant: +1 per minute (when active)
+* Residential/commercial: +0.1 per minute (negligible)
+
+Pollution Mitigation:
+* Trees: Dual impact
+  - Local: Each tree reduces pollution by -0.5 per minute to ~4 segments in each direction (8 total adjacent segments)
+  - Global: Each tree reduces total planet pollution by -0.01 per minute
+  - Own segment: No special reduction (adjacent coverage is sufficient)
+* Tech upgrade "Basic Filters": -25% pollution from all plants (passive modifier)
+* Demolishing polluting buildings: Removes ongoing source, existing pollution remains (must mitigate naturally)
+
+Pollution Effects:
+* Visual: Atmosphere color shifts based on total planet pollution (blue → yellow → brown)
+* Local: Segments show visual tiers based on pollution level
+* Global: Total pollution affects victory condition
+* Spread: Every 10 seconds, pollution diffuses to adjacent segments (10% transfer, source loses 10%)
+
+Pollution Diffusion Model:
+function diffusePollution(segments: Segment[]): void {
+  const newPollution = [...segments.map(s => s.pollution)];
+  
+  segments.forEach((seg, i) => {
+    if (seg.pollution > 0) {
+      const spreadAmount = seg.pollution * 0.1; // 10% spreads
+      const left = (i - 1 + 64) % 64;
+      const right = (i + 1) % 64;
+      
+      newPollution[left] += spreadAmount / 2;   // 5% to left neighbor
+      newPollution[right] += spreadAmount / 2;  // 5% to right neighbor
+      newPollution[i] -= spreadAmount;          // Source loses 10%
+    }
+  });
+  
+  // Apply new pollution values
+  segments.forEach((seg, i) => {
+    seg.pollution = Math.max(0, newPollution[i]); // Prevent negative
+  });
+}
+
+Tree Mitigation:
+function applyTreeMitigation(segments: Segment[]): void {
+  let globalReduction = 0;
+  
+  segments.forEach((seg, idx) => {
+    if (seg.type === 'forest') {
+      // Reduce pollution in adjacent segments (8 total: 4 each direction)
+      for (let offset = -4; offset <= 4; offset++) {
+        if (offset === 0) continue; // Skip own segment
+        const adjIdx = (idx + offset + 64) % 64;
+        segments[adjIdx].pollution = Math.max(0, segments[adjIdx].pollution - 0.5 / 60);
+      }
+      globalReduction += 0.01 / 60; // Per tree global reduction
+    }
+  });
+  
+  // Apply global reduction to total pollution
+  gameState.resources.pollution = Math.max(0, gameState.resources.pollution - globalReduction);
+}
+
+Pollution Visual Tiers:
+const getPollutionTier = (pollution: number) => {
+  if (pollution < 5) return 'clean';      // Blue atmosphere, no particles
+  if (pollution < 10) return 'moderate';  // Yellow, light smog particles
+  if (pollution < 20) return 'heavy';     // Orange, thick smoke particles
+  return 'severe';                        // Brown, visually "dead", heavy particles
+};
+
+Atmosphere Color Mapping (based on total planet pollution):
+const getAtmosphereColor = (totalPollution: number) => {
+  if (totalPollution < 10) return 0x87CEEB; // Sky blue
+  if (totalPollution < 25) return 0xFFFF99; // Yellow
+  if (totalPollution < 50) return 0xFFCC66; // Orange
+  return 0x8B4513; // Brown
+};
+
+5.4 Economy System (Real-Time)
+Income Sources (per minute):
+* Residential buildings (powered): $50-400/minute (varies by building tier)
+* Commercial buildings (powered): $100-500/minute
+
+Expenses:
+* Building construction (one-time cost)
+* Fuel for power plants (consumed continuously, no purchase cost - extracted from subsurface)
+* Tech research (one-time cost in research points)
+* Harvesting terrain (one-time cost)
+
+Real-Time Game Loop Structure:
+1. Player actions (unlimited, constrained by resources): build, demolish, research, harvest
+2. Continuous updates (every 1 second):
+   - Power allocation (recalculated continuously)
+   - Income generation from powered buildings
+   - Fuel consumption from power plants
+   - Pollution generation from active plants
+   - Research point generation (0.1 per powered building per minute)
+3. Periodic updates:
+   - Pollution diffusion (every 10 seconds)
+   - Victory condition check (every 5 seconds)
+4. Visual updates (60 FPS): Rendering, animations, particles
+
+Demolition System:
+function demolishBuilding(segmentId: number): number {
+  const segment = gameState.planet.segments[segmentId];
+  if (!segment.building) return 0;
+  
+  const building = getBuildingData(segment.building.type);
+  const refund = building.cost * 0.5; // 50% refund
+  
+  // Clear building
+  segment.type = 'cleared';
+  segment.building = null;
+  
+  // Small pollution reduction
+  segment.pollution = Math.max(0, segment.pollution - 1);
+  
+  // Recalculate power allocation
+  allocatePower(gameState.planet.segments, getPowerPlants());
+  
+  return refund;
+}
+
+5.5 Technology System
+Research Points:
+* Gained from:
+  - Harvesting trees: +1 RP (instant, one-time per tree)
+  - Powered buildings: +0.1 RP per powered building per minute (continuous)
+* Spent on: Tech unlocks (one-time cost)
+* No cap on total research points
+
+Tech Effects:
+* Immediate: Unlock new buildings (can build immediately after research)
+* Passive: Global modifiers applied to all relevant buildings
+  - Pollution reduction: Reduces pollution from all power plants by percentage
+  - Power efficiency: Reduces power consumption of all buildings by percentage
+
+Building Progression (Not Upgrades):
+Buildings are standalone, not upgrades. Progression works by:
+1. Research prerequisite tech (e.g., "Habitation 1")
+2. Unlock new building tier (e.g., "House 2" with better income)
+3. Demolish old building (50% refund)
+4. Build new building on cleared segment
+
+Example Progression:
+- House 1 (no tech) → House 2 (requires "habitation_1") → Apartment (requires "habitation_2")
+
+UI Flow:
+1. Click "Research" button → Overlay with blur
+2. Show tech tree (3 branches radiating from center)
+3. Available nodes = pulsing green glow, locked = grayed out, purchased = gold checkmark
+4. Click node → Show detailed description + Confirm purchase → Unlock immediately
+5. Hover locked node → Show prerequisites tooltip
+
+6. UI/UX Flow
+6.1 Main Menu
+┌─────────────────────────────────────┐
+│        POWER PLANETS                │
+│                                     │
+│      [  New Game  ]                │
+│      [  Continue  ] (if save)      │
+│      [  Settings  ]                │
+│                                     │
+│   (Background: Rotating planet)     │
+└─────────────────────────────────────┘
+Interactions:
+* New Game → Planet Name Modal
+* Continue → Load last save, jump to game
+* Settings → Volume, graphics quality (future)
+
+6.2 Planet Name Modal
+┌─────────────────────────────────────┐
+│   Name Your Planet                  │
+│                                     │
+│   ┌─────────────────────────────┐  │
+│   │ [Planet Name Input]         │  │
+│   └─────────────────────────────┘  │
+│                                     │
+│   [Randomize]        [Confirm]     │
+└─────────────────────────────────────┘
+Random Names: Earth-II, Gaia, Terra Nova, etc. (from preset list)
+
+6.3 Game HUD (Always Visible)
+┌──────────────────────────────────────────────────────────────┐
+│ 💰 $5,000  ⚡ 10/5  ☠️ 12  🔬 250  ⏱️ 20:45  [⏸] [1x] [2x] [5x] │  ← Top bar
+└──────────────────────────────────────────────────────────────┘
+
+                [GAME CANVAS]
+
+┌──────────────────────────────────────────────┐
+│  [Zoom Out] [<] [>] [Zoom In] [Research]     │  ← Bottom bar
+└──────────────────────────────────────────────┘
+Top Bar:
+* Money (with icon, updates continuously)
+* Power (generated/consumed, updates continuously)
+* Pollution total (updates continuously)
+* Research points (updates continuously)
+* Game time (MM:SS format)
+* Time controls: Pause, 1x, 2x, 5x speed (only one active at a time)
+Bottom Bar:
+* Zoom controls
+* Rotate left/right (only visible in arc view)
+* Research button
+
+6.4 Unified Planet View System
+
+🚨 CRITICAL DESIGN CHANGE: The game uses a SINGLE CONTINUOUS PLANET MODEL, not separate circle/arc views.
+
+The planet is rendered as one unified 2D circular model that can be zoomed and rotated:
+* **Zoomed Out (scale 1.0)**: Full 64-segment circle visible
+* **Zoomed In (scale 3.4)**: Top ~120° arc visible, showing detailed buildings/trees
+
+Visual Layers (from innermost to outermost):
+1. **Core Glow**: Brown/orange gradient (radius 100px, always visible)
+2. **Crust**: Brown circle (radius 220px, always visible) - buildings/trees sit on this edge
+3. **Subsurface Resources**: Colored circles at radius 150px (more visible when zoomed in)
+4. **Surface Elements**: Buildings/trees at radius 220px (on crust edge)
+5. **Segment Dividers**: 64 white lines radiating from center (radius 250px)
+6. **Wedge Overlay**: Colored wedges showing segment types (only visible when zoomed out, fades when zooming in)
+
+Circle View (Zoomed Out - scale 1.0)
+        Segment 0 (Top)
+          ╱│╲
+    63  ╱  │  ╲  1
+       │   🌍   │      ← Full 64-segment circle
+    62  ╲  │  ╱  2
+          ╲│╱
+        Segment 32 (Bottom)
+Visual Elements:
+* Colored wedge overlay shows segment types:
+    * Green = forest
+    * Brown = cleared
+    * Gray = built
+* Subsurface resources visible as small colored dots (30% alpha)
+* Core and crust always visible (consistent colors)
+* Drag to rotate planet around center
+* Click segment → Rotate segment to top, then zoom in
+
+Arc View (Zoomed In - scale 3.4)
+    ══════════════════════════════════
+    🌲  🏠  🏭  🌲  🏢  🌲  🏠     ← Surface (top arc)
+    ──────────────────────────────────  ← Crust
+    ⚫  🟤  ⚫  🟠  ⚫  🟤  ⚫     ← Subsurface
+    ══════════════════════════════════
+Interactions:
+* Selected segment is centered at top of screen (after initial zoom transition)
+* Camera stays FIXED relative to planet center during rotation (does NOT follow segment)
+* Click segment → SegmentDetailPanel opens
+* Click building → BuildingDetailPanel opens
+* Drag horizontally → Rotate planet (camera stays fixed, planet rotates through viewport)
+* Arrow keys → Rotate by one segment (camera stays fixed)
+* Zoom Out button → Return to circle view (camera returns to center)
+
+Rotation System:
+* Planet always rotates around its center (planetContainer position)
+* **CRITICAL**: When zoomed in, camera is positioned at a FIXED location relative to planet center
+* Camera position = `(centerX, centerY - 220 + CAMERA_OFFSET_Y)` - this is constant
+* Camera moves ONLY during zoom transitions (in/out), NEVER during rotation
+* Top arc of planet rotates through the fixed camera viewport like a Ferris wheel
+* Rotation preserves spatial continuity between views
+
+6.6 Segment Detail Panel
+┌─────────────────────────────┐
+│  🌲 Forest (Segment 12)     │
+│                             │
+│  Subsurface: Coal Vein      │
+│  Fuel: 100 units            │
+│  Pollution: 2.3             │
+│                             │
+│  [ Harvest - $500 ]         │
+│  [ Cancel ]                 │
+└─────────────────────────────┘
+
+┌─────────────────────────────┐
+│  🏭 Coal Plant (Seg 10-11)  │
+│                             │
+│  Power: 5                   │
+│  Range: 3 segments         │
+│  Fuel: 45/100 (Coal)        │
+│  Pollution: +2/min          │
+│  Status: Active ✓          │
+│                             │
+│  [ Demolish - 50% Refund ]  │
+│  [ Cancel ]                 │
+└─────────────────────────────┘
+States:
+* Forest: Show Harvest button, subsurface resource info
+* Cleared: Show Build button → opens BuildMenu, subsurface resource info
+* Built: Show building stats + Demolish button (50% refund)
+  - Power plants: Show fuel remaining, active status
+  - Residential/Commercial: Show income, power status
+
+6.7 Build Menu Panel
+┌─────────────────────────────────────┐
+│  Build on Segment 12                │
+│  ──────────────────────────────     │
+│                                     │
+│  [POWER]  [RESIDENTIAL] [COMMERCIAL]│
+│                                     │
+│  Coal Plant         Wind Turbine    │
+│  ⚡ 5  ☠️ +2/min    ⚡ 2  ☠️ 0        │
+│  ⛽ Coal (100)      ⛽ None          │
+│  💰 $2,500          💰 $4,000       │
+│  [Build]            [Build]         │
+│                                     │
+│  Solar Farm (LOCKED - Research)     │
+│                                     │
+│  [Cancel]                           │
+└─────────────────────────────────────┘
+Features:
+* Tab system for categories
+* Locked buildings show tech requirement
+* Hover building → Show power range preview on planet
+* Multi-segment buildings: Highlight all occupied segments in green/red
+* Show fuel type and available fuel from occupied segments
+* Invalid placement: Show red highlight on occupied/invalid segments
+
+6.8 Tech Tree Overlay
+┌──────────────────────────────────────────┐
+│  Research & Technology        [X Close]  │
+│  ──────────────────────────────────────  │
+│                                          │
+│       Energy      Pollution  Infra       │
+│         │             │         │        │
+│     Coal Plant    Filters   Efficient    │
+│         │             │       Design     │
+│     Gas Power    Scrubbers     │         │
+│         │             │      Range+      │
+│    Solar Power  Carbon Cap     │         │
+│         │             │      Automation  │
+│      Fusion                              │
+│                                          │
+│  Research Points: 250                    │
+└──────────────────────────────────────────┘
+Visual Design:
+* Nodes connected by lines
+* Available = pulsing green glow
+* Locked = grayed out (show prerequisites on hover)
+* Purchased = gold checkmark
+* Click node → Show detailed description + Confirm purchase
+
+6.9 Pause Menu
+┌─────────────────────────────┐
+│        PAUSED               │
+│                             │
+│      [  Resume  ]           │
+│      [  Research  ]         │
+│      [  Save Game  ]        │
+│      [  Main Menu  ]        │
+│                             │
+│  (Background blurred)       │
+└─────────────────────────────┘
+
+7. Asset Specifications
+7.1 Image Asset Guidelines
+Surface Buildings/Trees:
+* Trees: 64x80px (can overlap 1 segment)
+* Small buildings: 96x64px (occupy 1 segment)
+* Medium buildings: 128x96px (overlap 2 segments)
+* Large buildings: 160x120px (overlap 2-3 segments)
+* Format: PNG with transparency
+* Style: Stylized 2D, slight isometric angle (like original game)
+Subsurface Resources:
+* Size: 32x32px (centered below segment)
+* Format: PNG with transparency
+* Style: Icons/symbols visible through crust
+UI Icons:
+* Size: 24x24px (HUD) or 16x16px (inline indicators)
+* Format: PNG with transparency
+* Style: Simple, high contrast
+Backgrounds:
+* Crust texture: 256x256px tileable
+* Core glow: 512x512px radial gradient (PNG)
+* Space background: 1920x1080px (or SVG)
+
+7.2 Placeholder Asset System
+For Cursor prototype, use colored rectangles with labels:
+// In PreloadScene.ts
+this.load.image('tree_oak_1', 'data:image/png;base64,...'); // Green rect
+this.load.image('house_1', 'data:image/png;base64,...');    // Gray rect
+// etc.
+
+// Config file maps placeholders to final paths
+const ASSET_MAP = {
+  'tree_oak_1': {
+    placeholder: '#00FF00', // Green
+    final: 'assets/images/surface/trees/oak_1.png',
+    size: { width: 64, height: 80 }
+  }
+};
+Later, you swap placeholders with real images without changing game logic.
+
+7.3 Loading System
+PreloadScene.ts Flow:
+1. Show progress bar
+2. Load all JSON data files (worlds, buildings, tech)
+3. Load placeholder images (base64 encoded in code)
+4. Attempt to load real images (if they exist)
+5. Emit 'loading:complete' event → React shows Main Menu
+Dynamic Image Loading:
+// Load images based on buildings.json
+const buildingData = await fetch('/data/buildings.json').then(r => r.json());
+buildingData.buildings.forEach(building => {
+  this.load.image(building.id, building.image);
+});
+
+8. Implementation Phases
+Phase 1: Project Setup & Data Loading ⏱️ 2 hours
+Goal: Get Vite + React + Phaser running, load JSON data
+Deliverables:
+* ✅ Vite project initialized
+* ✅ Phaser scene renders blank canvas
+* ✅ React HUD displays
+* ✅ Load worlds/tutorial.json and display in console
+* ✅ EventEmitter bridge between Phaser/React
+Success Criteria: You can click "New Game" and see a black Phaser canvas.
+
+Phase 2: Circle View (Zoomed Out) ⏱️ 4 hours
+Goal: Render 64-segment circle, clickable
+Deliverables:
+* ✅ Draw 64 wedge segments
+* ✅ Color-code based on segment type (green=forest, brown=cleared, gray=built)
+* ✅ Click segment → Log ID to console
+* ✅ Hover segment → Highlight with yellow outline
+* ✅ Basic subsurface resources shown as colored rings
+Success Criteria: You see a full circle divided into 64 wedges. Clicking a wedge logs its ID.
+
+Phase 3: Unified Planet Model (Refactored) ⏱️ 8 hours
+Goal: Single continuous planet with zoom/rotation system
+Deliverables:
+* ✅ Refactored to single planetContainer for all planet elements
+* ✅ Unified zoom system (1.0 = full circle, 3.4 = top arc)
+* ✅ Click segment → Rotate to top, then zoom in (smooth 500ms transition)
+* ✅ Camera centers on selected segment at top arc when zoomed in
+* ✅ Placeholder images for trees/buildings render on surface
+* ✅ Subsurface resources visible below crust
+* ✅ Rotate with arrow keys or drag (works in both views)
+* ✅ Drag rotates planet around center (both views)
+* ✅ Distinct click (not drag) zooms in from circle view
+* ✅ Zoom out button → Return to circle view
+* ✅ Removed atmospheric glow circle (was causing artifacts)
+* ✅ Wedge overlay at scene level (prevents rotation artifacts)
+Success Criteria: Single continuous planet that zooms smoothly, rotates correctly, and maintains visual consistency.
+
+Phase 3.5: Camera Positioning & Visual Consistency Fixes ⏱️ 2 hours
+Goal: Fix camera behavior and visual consistency
+Deliverables:
+* ✅ Segment rotation to top (12 o'clock position) before zooming
+* ✅ Consistent colors (core always brown/orange, crust always brown)
+* ✅ Camera positioned at fixed location relative to planet center (NOT following segment)
+* ✅ Camera stays fixed during rotation (moves only during zoom transitions)
+* ✅ Configurable camera offset (CAMERA_OFFSET_Y: -40px)
+* ✅ Removed duplicate/conflicting visual elements
+* ✅ Removed buggy `updateCameraForSelectedSegment()` function
+* ✅ Added visual debug markers (red crosshair at planet center, green dot at top, blue dot at camera target)
+Success Criteria: Clicking segment rotates it to top, camera frames it perfectly, colors stay consistent. Camera never moves during rotation - planet rotates through fixed viewport.
+
+Phase 3.6: Full Screen & Input Fixes ⏱️ 1 hour
+Goal: Full screen canvas and robust input handling
+Deliverables:
+* ✅ Canvas uses full window dimensions (window.innerWidth, window.innerHeight)
+* ✅ Scale mode set to RESIZE for true full screen
+* ✅ Window resize handler updates game size dynamically
+* ✅ MainScene resize handler updates center positions and camera
+* ✅ Fixed drag detection bug (added pointer.isDown check)
+* ✅ Added pointer exit handlers (pointerout, pointerupoutside) to stop dragging when pointer leaves canvas
+Success Criteria: Game fills entire browser window, resizes correctly, dragging only works when mouse is pressed, dragging stops when pointer leaves canvas.
+
+Phase 4: Segment Interaction & State Changes ⏱️ 6 hours
+Goal: Click segments to harvest, build, interact
+Deliverables:
+* ✅ Click forest segment → SegmentDetailPanel shows
+* ✅ Harvest button → Segment becomes "cleared", money decreases
+* ✅ Click cleared segment → BuildMenuPanel shows
+* ✅ Build button → Building appears, money decreases
+* ✅ React state syncs with Phaser rendering
+* ✅ Buildings render with correct placeholder image
+Success Criteria: You can harvest a tree, then build a house on the cleared segment.
+
+Phase 5: Real-Time Economy & Power System ⏱️ 10 hours
+Goal: Implement real-time economy and power flow
+Deliverables:
+* ✅ Real-time game loop (60 FPS visual, 1 second economic ticks)
+* ✅ Time controls: Pause, 1x, 2x, 5x speed
+* ✅ Power allocation algorithm (priority by distance)
+* ✅ Power plants generate power only when active (fuel available)
+* ✅ Buildings consume power (show powered/unpowered state)
+* ✅ Continuous income generation from powered buildings
+* ✅ Fuel consumption system (extract from occupied segments)
+* ✅ Resource updates displayed in HUD (real-time)
+* ✅ Power range visualization (static highlight + animated particles)
+Success Criteria: You can build a coal plant, power a house, see income increase continuously, and watch fuel deplete over time.
+
+Phase 6: Real-Time Pollution System ⏱️ 8 hours
+Goal: Pollution generation, spread, and visual feedback in real-time
+Deliverables:
+* ✅ Continuous pollution generation from active power plants (per minute)
+* ✅ Pollution diffusion every 10 seconds (10% transfer to neighbors)
+* ✅ Tree mitigation system (local + global reduction)
+* ✅ Atmosphere color transitions based on total pollution
+* ✅ Pollution particles render based on tier (clean/moderate/heavy/severe)
+* ✅ Visual pollution tiers per segment
+* ✅ Pollution updates in real-time
+Success Criteria: Running a coal plant for 2 minutes visibly pollutes the atmosphere, and trees reduce pollution over time.
+
+Phase 7: Tech Tree ⏱️ 8 hours
+Goal: Research system with unlockable technologies
+Deliverables:
+* ✅ TechTreeOverlay component
+* ✅ Render nodes from tech_tree.json
+* ✅ Purchase tech with research points
+* ✅ Unlock new buildings
+* ✅ Apply passive modifiers (pollution reduction, etc.)
+Success Criteria: You can research Solar Power and build a solar farm.
+
+Phase 8: Save/Load & Victory ⏱️ 4 hours
+Goal: Persistence and win condition
+Deliverables:
+* ✅ Save game to localStorage (includes gameTime, not turn count)
+* ✅ Continue button loads save
+* ✅ Victory condition check every 5 seconds (current powered buildings, current pollution)
+* ✅ Victory screen
+* ✅ Save/load preserves fuel states, building states, tech unlocks
+Success Criteria: You can save, close browser, reload, and continue with all state preserved (including fuel remaining, pollution levels, etc.).
+
+Phase 9: Polish & Tutorial ⏱️ 6 hours
+Goal: Tutorial steps, animations, sound effects (optional)
+Deliverables:
+* ✅ Tutorial overlay system
+* ✅ Smooth zoom animations
+* ✅ Particle effects (coins, smoke)
+* ✅ Placeholder sound effects (click, build, etc.)
+Success Criteria: New players understand core mechanics in 2 minutes.
+
+Total Estimated Time: ~54 hours (spread over multiple sessions)
+
+9. Design Q&A & Nuances
+
+This section addresses all design questions and clarifies nuanced behaviors.
+
+9.1 Power & Fuel System
+
+Q1: Power allocation - If multiple power plants can reach the same building, how is power allocated?
+A: Priority system based on distance from plant. Closest buildings get power first. When total generation < consumption, buildings furthest from plants lose power first. Ties broken by segment ID (lower first). See 5.2 Power System for full algorithm.
+
+Q2: Fuel resources - How much fuel does each subsurface resource provide? Finite or infinite?
+A: All resources are finite with varying capacities:
+- coal_vein: 100 units, depletion multiplier 1.0
+- oil_pocket: 150 units, depletion multiplier 1.0
+- gas_deposit: 200 units, depletion multiplier 1.0
+- geothermal: 10000 units, depletion multiplier 0.1 (10x slower depletion)
+- uranium: 500 units, depletion multiplier 1.0
+
+When fuel reaches 0, plant shuts down automatically (no power generation). Visual: Resource icon dims/grays when depleted. No fuel purchasing - scarcity forces strategic planning.
+
+Q3: Fuel extraction - Can a power plant draw fuel from any segment, or only occupied segments?
+A: Plants can ONLY extract fuel from segments they physically occupy.
+
+Example:
+- Coal plant occupies segments 10-11
+- Segment 10 has coal_vein (100 fuel)
+- Segment 11 has coal_vein (100 fuel)
+→ Total available: 200 fuel
+
+Cannot use fuel from segment 5 even if it has coal. Subsurface resources are always visible (even before clearing), allowing strategic planning.
+
+9.2 Multi-Segment Buildings
+
+Q4: Building placement - Must segments be adjacent? How does visual spanning work?
+A: Adjacent required: 2-segment buildings must occupy N and N+1 (wraps at 63→0). Visual spanning: Building sprite is centered between segments, overlapping both.
+
+Placement flow:
+1. Click primary segment (e.g., 10)
+2. Game highlights 10 + 11 in green (valid) or red (occupied/invalid)
+3. Confirm → Building spans both
+
+Invalid placements:
+- Segment 11 already occupied → Cannot place
+- Segment 11 is forest → Must clear BOTH segments first
+
+Q5: Subsurface resources - What happens to resources in all occupied segments?
+A: All occupied segments' resources are available to the building. Resources are NOT consumed/destroyed - they remain as permanent assets. When building demolished, resources stay in segments for future use.
+
+Example:
+- Segment 10: coal_vein (100)
+- Segment 11: oil_pocket (150)
+- Coal plant on 10-11 → Uses coal only (100), oil ignored but remains
+
+Q16: Segment selection - Which ID for multi-segment buildings?
+A: Select the primary segment (lower ID). Example: Coal plant occupies 10-11, click sprite → Segment 10 selected. UI shows: "Coal Plant (Segments 10-11)".
+
+9.3 Pollution System
+
+Q6: Pollution cap - Is there a maximum per segment?
+A: No hard cap, but visual feedback tiers:
+- clean (< 5): Blue atmosphere, no particles
+- moderate (5-10): Yellow, light smog particles
+- heavy (10-20): Orange, thick smoke particles
+- severe (20+): Brown, visually "dead", heavy particles
+
+Soft cap behavior: At 20+ pollution, excess spreads at normal rate.
+
+Q7: Tree mitigation - Does each tree reduce adjacent segments or its own?
+A: Trees have dual impact:
+1. Local (adjacent segments): -0.5 pollution per minute to ~4 segments in each direction (8 total)
+2. Global: -0.01 pollution per minute to total planet pollution (adds up with many trees)
+3. Own segment: No special reduction (adjacent coverage is sufficient)
+
+Example:
+- Segment 10: 10 pollution
+- Adjacent trees: segments 6-9 and 11-14 (8 trees)
+- Segment 10 reduction: -4.0 per minute (8 × 0.5)
+- Global pollution also reduces by -0.08 per minute (8 × 0.01)
+
+Q8: Pollution spread - Does source reduce when spreading?
+A: Yes, diffusion model (realistic). See 5.3 Pollution System for full algorithm. Trigger: Every 10 seconds (not every frame), configurable in game settings.
+
+9.4 Economy & Research
+
+Q9: Research points - 0.1 per building or total?
+A: 0.1 RP per powered building per minute (real-time). Example: 5 powered buildings → +0.5 RP/minute, 20 powered buildings → +2.0 RP/minute. Additional sources: Harvesting trees: +1 RP instant. No cap on total RP.
+
+Q10: Building upgrades - How do they work?
+A: Standalone buildings with research prerequisites (not level-ups). See 5.5 Technology System for progression examples. Flow: Research tech → Unlock new building → Demolish old (50% refund) → Build new.
+
+Q11: Demolition - Cost, refund, pollution impact?
+A: Free to demolish (no cost). 50% refund of original build cost. Pollution: Removes ongoing source, existing pollution remains (must mitigate naturally). Small one-time reduction: -1 pollution on segment.
+
+9.5 Victory & Game Flow
+
+Q12: Victory conditions - Cumulative or current powered buildings?
+A: Current (real-time) powered buildings at moment of check. Victory logic checks every 5 seconds:
+- currentPoweredBuildings >= victoryConditions.poweredBuildings
+- totalPollution <= victoryConditions.maxPollution
+
+Pollution threshold: Not instant loss - just blocks victory until reduced below threshold.
+
+Q13: Turn actions - Is there a limit?
+A: ⚠️ NOT TURN-BASED - REAL-TIME GAME. Real-time system:
+- Unlimited actions (constrained by money/resources)
+- Buildings generate income continuously (per minute)
+- Fuel depletes continuously
+- Pollution generates/spreads continuously
+- No "End Turn" button
+- Player can build/harvest/research at any time (if resources available)
+
+Game loop tick rate: 60 FPS for visuals, economic updates every 1 second. Research limit: Unlimited tech unlocks (if you have RP), no artificial cap.
+
+Q14: Arc view rotation - Global planet or local camera?
+A: Global planet rotation (affects both views). The planet always rotates around its center (planetContainer position). **CRITICAL FIX**: When zoomed in, the camera is positioned at a FIXED location relative to planet center - it does NOT follow the selected segment. The camera position is `(centerX, centerY - 220 + CAMERA_OFFSET_Y)` and remains constant during rotation. Behavior: Rotating in arc view rotates the entire planet, while the camera stays stationary - the top arc rotates through the fixed viewport like a Ferris wheel. Zoom out to circle → Planet maintains rotation. Circle view: Segment 0 is always at 12 o'clock (top) when rotation is 0. Maintains spatial continuity.
+
+Q17: Drag vs Click behavior - How does the game distinguish between dragging and clicking?
+A: The game uses thresholds to distinguish:
+* **Drag threshold**: 5 pixels movement
+* **Click threshold**: 200ms time limit
+* **CRITICAL**: Drag only processes when `pointer.isDown` is true - prevents dragging when mouse is just moving (not pressed)
+* **Pointer exit handlers**: `pointerout` and `pointerupoutside` events stop dragging when pointer leaves canvas or is released outside
+* **Circle view**: Dragging rotates the planet (no zoom). Only distinct clicks (small movement, quick) on segments zoom in.
+* **Arc view**: Dragging rotates the planet, camera stays fixed (planet rotates through viewport).
+* Both views rotate around the same planet center for consistency.
+
+9.6 Visual & UX Nuances
+
+Q15: Power range visualization - Highlight all or show flow?
+A: Hybrid approach:
+- When placing power plant: Static green highlight on all segments in range, no particles yet
+- When selecting existing plant: Static green highlight on range + animated electricity particles from plant → powered buildings only
+- Unpowered buildings in range: Show gray outline
+- Out of range: No indicator
+
+9.7 Critical Implementation Notes
+
+1. This is NOT a turn-based game - it's a real-time incremental/idle game
+2. All "per turn" references should be "per minute" in code/comments
+3. Game loop runs continuously at 60 FPS, economic updates every 1 second
+4. Add time controls: Pause, 1x, 2x, 5x speed (like typical incremental games)
+5. Victory checks every 5 seconds (not every turn)
+6. Keep all values configurable in JSON files for easy balancing
+7. Fuel depletion: Multiple plants on same resource deplete faster (additive consumption)
+8. Power allocation recalculated every economic tick (1 second)
+9. Pollution diffusion: Every 10 seconds (configurable)
+10. Subsurface resources: Always visible, never destroyed, fuel tracked per segment
+
+9.8 Unified Planet Rendering System
+
+**CRITICAL**: The game uses a SINGLE CONTINUOUS PLANET MODEL, not separate views.
+
+**Planet Container Structure:**
+* All planet elements are children of `planetContainer` (Phaser.Container)
+* Container positioned at canvas center (centerX, centerY)
+* Container rotation rotates entire planet around its center
+* Visual layers (from innermost to outermost):
+  1. Core Glow: Brown/orange gradient (radius 100px)
+  2. Crust: Brown circle (radius 220px) - buildings/trees sit on edge
+  3. Subsurface Resources: Colored circles (radius 150px)
+  4. Surface Elements: Buildings/trees (radius 220px)
+  5. Segment Dividers: 64 white lines (radius 250px)
+
+**Wedge Overlay:**
+* Separate scene-level container (NOT inside planetContainer)
+* Positioned at (centerX, centerY) to align with planet
+* Rotates independently to match planet rotation
+* Only visible when zoomed out (fades when zooming in)
+* Graphics drawn in container-relative coordinates
+
+**Zoom System:**
+* Zoomed Out (scale 1.0): Full circle visible, wedge overlay visible
+* Zoomed In (scale 3.4): Top ~120° arc visible, wedge overlay hidden
+* Camera positioned at fixed location: `(centerX, centerY - 220 + CAMERA_OFFSET_Y)` when zoomed in
+* CAMERA_OFFSET_Y: -40px (configurable, negative = camera above top arc)
+* Camera position is CONSTANT - does NOT change during rotation
+* Smooth transitions (500ms, Cubic.easeInOut)
+
+**Rotation System:**
+* Planet always rotates around its center (planetContainer position)
+* **CRITICAL**: When zoomed in, camera is FIXED at position relative to planet center
+* Camera does NOT follow segments - it stays stationary while planet rotates through viewport
+* Think of it like watching a Ferris wheel: you stand still (camera fixed), wheel rotates around center axle
+* Drag rotation: 1 pixel = 0.01 radians
+* Arrow keys: Rotate by one segment (2π/64 radians)
+* Rotation preserves spatial continuity between views
+
+**Input Handling:**
+* Drag threshold: 5 pixels movement
+* Click threshold: 200ms time limit
+* **CRITICAL**: Drag only processes when `pointer.isDown` is true (prevents dragging when mouse not pressed)
+* Pointer exit handlers: `pointerout` and `pointerupoutside` stop dragging when pointer leaves canvas
+* Circle view: Drag rotates, click zooms in
+* Arc view: Drag rotates, camera stays fixed (planet rotates through viewport)
+* Full screen: Canvas uses `window.innerWidth` and `window.innerHeight`, scales with window resize
+
+**Removed Elements:**
+* Atmospheric glow circle (was causing visual artifacts in corners)
+* `updateCameraForSelectedSegment()` function (was causing camera to chase segments during rotation - architectural bug)
+
+**Debug Markers (Temporary):**
+* Red crosshair at planet center (visualizes rotation anchor point)
+* Green dot at top of planet (segment 0 position)
+* Blue dot at camera target (viewport center when zoomed in)
+* These markers help verify rotation happens around planet center, not viewport bottom
+
+**Full Screen Implementation:**
+* Canvas uses `window.innerWidth` and `window.innerHeight` for full screen
+* Scale mode: `Phaser.Scale.RESIZE` for true full screen
+* Window resize handler updates game size dynamically
+* MainScene resize handler updates center positions, planet container, and camera
+* Planet and camera positions recalculate on window resize
+
+**Camera Architecture (Critical Fix):**
+* **Key Principle**: Camera position = function of planet center only, NOT segment position
+* When zoomed in, camera is positioned at: `(centerX, centerY - 220 + CAMERA_OFFSET_Y)`
+* This position is CONSTANT - it does NOT change during rotation
+* Camera moves ONLY during zoom transitions (in/out), NEVER during rotation
+* The buggy `updateCameraForSelectedSegment()` function was removed - it caused camera to "chase" segments
+* **Visual Analogy**: Think of a Ferris wheel - you stand still (camera fixed), watching the wheel rotate around its central axle (planet center). The top car (top arc) moves through your field of view as the wheel turns. The previous bug moved the camera to "chase" the top car, making it seem like the wheel rotated around the car instead of the center axle.
+
+
+--------------------------------------------------------------------------------
+END OF FILE: ENERGY_EARTH_GAME_DESIGN.md
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: README.md
+CATEGORY: Documentation
+EXTENSION: .md
+--------------------------------------------------------------------------------
+
+# Power Planets
+
+A browser-based planetary management game where players balance energy production, city growth, and environmental health across 64 tile segments in real-time.
+
+## Tech Stack
+
+- **Game Engine**: Phaser 3
+- **UI Framework**: React 18
+- **State Management**: React Context + useReducer
+- **Build Tool**: Vite
+- **Language**: TypeScript
+
+## Getting Started
+
+### Install Dependencies
+
+```bash
+npm install
+```
+
+### Development
+
+```bash
+npm run dev
+```
+
+The game will be available at `http://localhost:3000`
+
+### Build
+
+```bash
+npm run build
+```
+
+## Project Structure
+
+See `ENERGY_EARTH_GAME_DESIGN.md` for complete documentation.
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: README.md
+--------------------------------------------------------------------------------
+
+
+================================================================================
+CATEGORY: TypeScript (35 files)
+================================================================================
+
+
+--------------------------------------------------------------------------------
+FILE: src/App.tsx
+CATEGORY: TypeScript
+EXTENSION: .tsx
+--------------------------------------------------------------------------------
+
+import { GameStateProvider } from './context/GameStateContext';
+import MainMenu from './components/menus/MainMenu';
+
+function App() {
+  return (
+    <GameStateProvider>
+      <MainMenu />
+    </GameStateProvider>
+  );
+}
+
+export default App;
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/App.tsx
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/components/hud/ResourceDisplay.tsx
+CATEGORY: TypeScript
+EXTENSION: .tsx
+--------------------------------------------------------------------------------
+
+// Resource display - to be implemented in Phase 5
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/components/hud/ResourceDisplay.tsx
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/components/hud/TimeControls.tsx
+CATEGORY: TypeScript
+EXTENSION: .tsx
+--------------------------------------------------------------------------------
+
+// Time controls - to be implemented in Phase 5
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/components/hud/TimeControls.tsx
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/components/hud/TimeDisplay.tsx
+CATEGORY: TypeScript
+EXTENSION: .tsx
+--------------------------------------------------------------------------------
+
+// Time display - to be implemented in Phase 5
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/components/hud/TimeDisplay.tsx
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/components/hud/ZoomControls.tsx
+CATEGORY: TypeScript
+EXTENSION: .tsx
+--------------------------------------------------------------------------------
+
+import { useGameState } from '../../context/GameStateContext';
+
+export default function ZoomControls() {
+  const { state } = useGameState();
+
+  const handleZoomOut = () => {
+    if (window.gameEvents && state.meta.currentView === 'arc') {
+      window.gameEvents.emit('zoom:out');
+    }
+  };
+
+  if (state.meta.currentView === 'circle') {
+    return null; // No zoom controls in circle view
+  }
+
+  return (
+    <button
+      onClick={handleZoomOut}
+      style={{
+        position: 'absolute',
+        bottom: '20px',
+        left: '20px',
+        padding: '10px 20px',
+        backgroundColor: '#0f3460',
+        color: '#ffffff',
+        border: '2px solid #16213e',
+        borderRadius: '8px',
+        cursor: 'pointer',
+        fontSize: '16px',
+        fontFamily: 'monospace',
+        zIndex: 1000,
+        transition: 'background-color 0.3s',
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.backgroundColor = '#16213e';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.backgroundColor = '#0f3460';
+      }}
+    >
+      Zoom Out
+    </button>
+  );
+}
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/components/hud/ZoomControls.tsx
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/components/menus/MainMenu.tsx
+CATEGORY: TypeScript
+EXTENSION: .tsx
+--------------------------------------------------------------------------------
+
+import { useState } from 'react';
+import { useGameState } from '../../context/GameStateContext';
+import PhaserGame from '../../game/PhaserGame';
+import ZoomControls from '../hud/ZoomControls';
+import { SegmentDetailPanel } from '../panels/SegmentDetailPanel';
+import { BuildMenuPanel } from '../panels/BuildMenuPanel';
+
+export default function MainMenu() {
+  const [showGame, setShowGame] = useState(false);
+  const [showBuildMenu, setShowBuildMenu] = useState(false);
+  const { state, dispatch } = useGameState();
+
+  const handleNewGame = () => {
+    setShowGame(true);
+  };
+
+  // Panel visibility is controlled by selectedSegment state
+
+  const handleHarvest = (segmentId: number) => {
+    dispatch({ type: 'HARVEST_SEGMENT', id: segmentId });
+  };
+
+  const handleBuild = (id: number) => {
+    setShowBuildMenu(true);
+  };
+
+  const handleBuildSelect = (segmentId: number, buildingType: string) => {
+    dispatch({ type: 'BUILD_SEGMENT', segmentId, buildingType });
+    setShowBuildMenu(false);
+  };
+
+  const handleDemolish = (segmentId: number) => {
+    dispatch({ type: 'DEMOLISH_SEGMENT', id: segmentId });
+  };
+
+  const handleClosePanel = () => {
+    dispatch({ type: 'SELECT_SEGMENT', id: null });
+    setShowBuildMenu(false);
+  };
+
+  if (showGame) {
+    return (
+      <div style={{ width: '100vw', height: '100vh', position: 'relative' }}>
+        <PhaserGame />
+        {/* View Mode Display */}
+        <div
+          style={{
+            position: 'absolute',
+            top: '20px',
+            left: '20px',
+            padding: '10px 20px',
+            backgroundColor: 'rgba(0, 0, 0, 0.7)',
+            color: '#ffffff',
+            borderRadius: '8px',
+            fontSize: '18px',
+            fontFamily: 'monospace',
+            zIndex: 1000,
+          }}
+        >
+          {state.meta.currentView === 'circle' 
+            ? 'Circle View'
+            : `Arc View - Segment ${state.meta.selectedSegment ?? 'N/A'}`}
+        </div>
+        {/* Zoom Controls */}
+        <ZoomControls />
+        
+        {/* Segment Detail Panel */}
+        {!showBuildMenu && state.meta.selectedSegment !== null && (
+          <SegmentDetailPanel
+            segmentId={state.meta.selectedSegment}
+            onClose={handleClosePanel}
+            onHarvest={handleHarvest}
+            onBuild={handleBuild}
+            onDemolish={handleDemolish}
+          />
+        )}
+        
+        {/* Build Menu Panel */}
+        {showBuildMenu && state.meta.selectedSegment !== null && (
+          <BuildMenuPanel
+            segmentId={state.meta.selectedSegment}
+            onClose={handleClosePanel}
+            onBuildSelect={handleBuildSelect}
+          />
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      style={{
+        width: '100vw',
+        height: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#1a1a2e',
+        color: '#ffffff',
+      }}
+    >
+      <h1 style={{ fontSize: '48px', marginBottom: '40px' }}>POWER PLANETS</h1>
+      <button
+        onClick={handleNewGame}
+        style={{
+          padding: '15px 30px',
+          fontSize: '20px',
+          backgroundColor: '#0f3460',
+          color: '#ffffff',
+          border: '2px solid #16213e',
+          borderRadius: '8px',
+          cursor: 'pointer',
+          transition: 'background-color 0.3s',
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = '#16213e';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = '#0f3460';
+        }}
+      >
+        New Game
+      </button>
+    </div>
+  );
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/components/menus/MainMenu.tsx
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/components/menus/PauseMenu.tsx
+CATEGORY: TypeScript
+EXTENSION: .tsx
+--------------------------------------------------------------------------------
+
+// Pause menu - to be implemented in Phase 5
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/components/menus/PauseMenu.tsx
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/components/menus/PlanetNameModal.tsx
+CATEGORY: TypeScript
+EXTENSION: .tsx
+--------------------------------------------------------------------------------
+
+// Planet name modal - to be implemented in Phase 1 (optional)
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/components/menus/PlanetNameModal.tsx
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/components/panels/BuildMenu.tsx
+CATEGORY: TypeScript
+EXTENSION: .tsx
+--------------------------------------------------------------------------------
+
+// Build menu panel - to be implemented in Phase 4
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/components/panels/BuildMenu.tsx
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/components/panels/BuildMenuPanel.tsx
+CATEGORY: TypeScript
+EXTENSION: .tsx
+--------------------------------------------------------------------------------
+
+import { useState, useEffect } from 'react';
+import { useGameState } from '../../context/GameStateContext';
+import './BuildMenuPanel.css';
+
+interface BuildingDefinition {
+  id: string;
+  name: string;
+  category: string;
+  cost: number;
+  powerConsumption?: number;
+  powerGeneration?: number;
+  powerRange?: number;
+  pollutionPerMinute: number;
+  fuelType?: string | null;
+  fuelConsumptionRate?: number;
+  segmentsOccupied: number;
+  image: string;
+  requiresTech?: string | null;
+}
+
+interface BuildMenuPanelProps {
+  segmentId: number | null;
+  onClose: () => void;
+  onBuildSelect: (segmentId: number, buildingType: string) => void;
+}
+
+export function BuildMenuPanel({
+  segmentId,
+  onClose,
+  onBuildSelect,
+}: BuildMenuPanelProps) {
+  const { state } = useGameState();
+  const [buildings, setBuildings] = useState<BuildingDefinition[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string>('residential');
+
+  useEffect(() => {
+    // Load buildings.json
+    fetch('/data/buildings.json')
+      .then(res => res.json())
+      .then(data => {
+        setBuildings(data.buildings || []);
+      })
+      .catch(err => {
+        console.error('Failed to load buildings:', err);
+      });
+  }, []);
+
+  if (segmentId === null) return null;
+
+  const segment = state.planet.segments.find(s => s.id === segmentId);
+  if (!segment || segment.type !== 'cleared') return null;
+
+  const categories = ['residential', 'commercial', 'power'];
+  const filteredBuildings = buildings.filter(b => {
+    // Filter by category
+    if (b.category !== selectedCategory) return false;
+    
+    // Check tech requirement
+    if (b.requiresTech && !state.tech.unlockedIds.includes(b.requiresTech)) {
+      return false;
+    }
+    
+    return true;
+  });
+
+  const canAfford = (cost: number) => state.resources.money >= cost;
+
+  const handleBuild = (buildingType: string) => {
+    onBuildSelect(segmentId, buildingType);
+  };
+
+  const getFuelTypeName = (fuelType: string | null | undefined): string => {
+    if (!fuelType) return 'None';
+    const names: Record<string, string> = {
+      coal: 'Coal',
+      gas: 'Gas',
+      oil: 'Oil',
+      uranium: 'Uranium',
+    };
+    return names[fuelType] || fuelType;
+  };
+
+  return (
+    <div className="build-menu-panel">
+      <div className="panel-header">
+        <h2>Build on Segment {segmentId}</h2>
+        <button className="close-button" onClick={onClose}>×</button>
+      </div>
+
+      <div className="panel-content">
+        {/* Category Tabs */}
+        <div className="category-tabs">
+          {categories.map(cat => (
+            <button
+              key={cat}
+              className={`tab-button ${selectedCategory === cat ? 'active' : ''}`}
+              onClick={() => setSelectedCategory(cat)}
+            >
+              {cat.charAt(0).toUpperCase() + cat.slice(1)}
+            </button>
+          ))}
+        </div>
+
+        {/* Building List */}
+        <div className="building-list">
+          {filteredBuildings.length === 0 ? (
+            <p className="no-buildings">No buildings available in this category.</p>
+          ) : (
+            filteredBuildings.map(building => {
+              const affordable = canAfford(building.cost);
+              const isLocked = !!(building.requiresTech && !state.tech.unlockedIds.includes(building.requiresTech));
+
+              return (
+                <div
+                  key={building.id}
+                  className={`building-card ${!affordable ? 'disabled' : ''} ${isLocked ? 'locked' : ''}`}
+                >
+                  <div className="building-header">
+                    <h3>{building.name}</h3>
+                    {isLocked && <span className="locked-badge">🔒 Locked</span>}
+                  </div>
+
+                  <div className="building-stats">
+                    {building.powerGeneration !== undefined && (
+                      <div className="stat">
+                        <span className="stat-label">⚡ Power:</span>
+                        <span className="stat-value">{building.powerGeneration}</span>
+                      </div>
+                    )}
+                    {building.powerConsumption !== undefined && (
+                      <div className="stat">
+                        <span className="stat-label">⚡ Consumes:</span>
+                        <span className="stat-value">{building.powerConsumption}</span>
+                      </div>
+                    )}
+                    {building.powerRange !== undefined && (
+                      <div className="stat">
+                        <span className="stat-label">📡 Range:</span>
+                        <span className="stat-value">{building.powerRange}</span>
+                      </div>
+                    )}
+                    <div className="stat">
+                      <span className="stat-label">☠️ Pollution:</span>
+                      <span className="stat-value">{building.pollutionPerMinute}/min</span>
+                    </div>
+                    {building.fuelType && (
+                      <div className="stat">
+                        <span className="stat-label">⛽ Fuel:</span>
+                        <span className="stat-value">{getFuelTypeName(building.fuelType)}</span>
+                      </div>
+                    )}
+                    <div className="stat">
+                      <span className="stat-label">📐 Segments:</span>
+                      <span className="stat-value">{building.segmentsOccupied}</span>
+                    </div>
+                  </div>
+
+                  <div className="building-footer">
+                    <div className="cost">
+                      💰 ${building.cost.toLocaleString()}
+                    </div>
+                    <button
+                      className="build-button"
+                      onClick={() => handleBuild(building.id)}
+                      disabled={!affordable || isLocked}
+                    >
+                      Build
+                    </button>
+                  </div>
+
+                  {building.requiresTech && isLocked && (
+                    <div className="tech-requirement">
+                      Requires: {building.requiresTech}
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/components/panels/BuildMenuPanel.tsx
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/components/panels/SegmentDetail.tsx
+CATEGORY: TypeScript
+EXTENSION: .tsx
+--------------------------------------------------------------------------------
+
+// Segment detail panel - to be implemented in Phase 4
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/components/panels/SegmentDetail.tsx
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/components/panels/SegmentDetailPanel.tsx
+CATEGORY: TypeScript
+EXTENSION: .tsx
+--------------------------------------------------------------------------------
+
+// SegmentDetailPanel component
+import { useGameState } from '../../context/GameStateContext';
+import { Segment } from '../../types/game.types';
+import './SegmentDetailPanel.css';
+
+interface SegmentDetailPanelProps {
+  segmentId: number | null;
+  onClose: () => void;
+  onHarvest: (id: number) => void;
+  onBuild: (id: number) => void;
+  onDemolish: (id: number) => void;
+}
+
+export function SegmentDetailPanel({
+  segmentId,
+  onClose,
+  onHarvest,
+  onBuild,
+  onDemolish,
+}: SegmentDetailPanelProps) {
+  const { state } = useGameState();
+
+  if (segmentId === null) return null;
+
+  const segment: Segment | undefined = state.planet.segments.find(s => s.id === segmentId);
+  if (!segment) return null;
+
+  const getResourceName = (type: string | null): string => {
+    if (!type) return 'None';
+    const names: Record<string, string> = {
+      coal_vein: 'Coal Vein',
+      oil_pocket: 'Oil Pocket',
+      gas_deposit: 'Gas Deposit',
+      geothermal: 'Geothermal Source',
+      uranium: 'Uranium Deposit',
+    };
+    return names[type] || type;
+  };
+
+  const getBuildingName = (type: string): string => {
+    const names: Record<string, string> = {
+      residential_house_1: 'Small House',
+      residential_house_2: 'Large House',
+      residential_apartment: 'Apartment Complex',
+      power_coal_1: 'Coal Plant',
+      power_gas_1: 'Gas Plant',
+      power_solar_1: 'Solar Farm',
+    };
+    return names[type] || type;
+  };
+
+  return (
+    <div className="segment-detail-panel">
+      <div className="panel-header">
+        <h2>
+          {segment.type === 'forest' && '🌲 Forest'}
+          {segment.type === 'cleared' && '🌍 Cleared'}
+          {segment.type === 'built' && segment.building && '🏭 Building'}
+          {' '}
+          (Segment {segmentId})
+        </h2>
+        <button className="close-button" onClick={onClose}>×</button>
+      </div>
+
+      <div className="panel-content">
+        {/* Subsurface Resource Info */}
+        <div className="info-section">
+          <h3>Subsurface Resource</h3>
+          <p>
+            <strong>Type:</strong> {getResourceName(segment.subsurface.type)}
+          </p>
+          {segment.subsurface.type && (
+            <p>
+              <strong>Fuel Remaining:</strong> {segment.subsurface.fuelRemaining.toFixed(1)} units
+            </p>
+          )}
+        </div>
+
+        {/* Pollution Info */}
+        <div className="info-section">
+          <h3>Pollution</h3>
+          <p>{segment.pollution.toFixed(2)}</p>
+        </div>
+
+        {/* Building Info (if built) */}
+        {segment.type === 'built' && segment.building && (
+          <div className="info-section">
+            <h3>Building</h3>
+            <p><strong>Type:</strong> {getBuildingName(segment.building.type)}</p>
+            {segment.building.occupiedSegments.length > 1 && (
+              <p>
+                <strong>Occupies:</strong> Segments {segment.building.occupiedSegments.join(', ')}
+              </p>
+            )}
+            <p>
+              <strong>Status:</strong>{' '}
+              {segment.building.powered ? '✓ Powered' : '✗ Unpowered'}
+            </p>
+            {segment.building.fuelRemaining !== undefined && (
+              <p>
+                <strong>Fuel:</strong> {segment.building.fuelRemaining.toFixed(1)} units
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Action Buttons */}
+        <div className="action-buttons">
+          {segment.type === 'forest' && (
+            <button
+              className="action-button harvest-button"
+              onClick={() => {
+                onHarvest(segmentId);
+                onClose();
+              }}
+              disabled={state.resources.money < 500}
+            >
+              Harvest - $500
+            </button>
+          )}
+
+          {segment.type === 'cleared' && (
+            <button
+              className="action-button build-button"
+              onClick={() => onBuild(segmentId)}
+            >
+              Build
+            </button>
+          )}
+
+          {segment.type === 'built' && segment.building && (
+            <button
+              className="action-button demolish-button"
+              onClick={() => {
+                onDemolish(segmentId);
+                onClose();
+              }}
+            >
+              Demolish (50% Refund)
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/components/panels/SegmentDetailPanel.tsx
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/components/panels/TechTree.tsx
+CATEGORY: TypeScript
+EXTENSION: .tsx
+--------------------------------------------------------------------------------
+
+// Tech tree overlay - to be implemented in Phase 7
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/components/panels/TechTree.tsx
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/components/shared/Button.tsx
+CATEGORY: TypeScript
+EXTENSION: .tsx
+--------------------------------------------------------------------------------
+
+// Shared button component - to be implemented as needed
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/components/shared/Button.tsx
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/components/shared/Modal.tsx
+CATEGORY: TypeScript
+EXTENSION: .tsx
+--------------------------------------------------------------------------------
+
+// Shared modal component - to be implemented as needed
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/components/shared/Modal.tsx
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/context/GameStateContext.tsx
+CATEGORY: TypeScript
+EXTENSION: .tsx
+--------------------------------------------------------------------------------
+
+import React, { createContext, useContext, useReducer, ReactNode, useEffect, useState } from 'react';
+import { GameState, GameAction, Segment } from '../types/game.types';
+import { gameReducer } from './gameReducer';
+import { loadBuildingsCache } from '../utils/buildingCache';
+
+const initialState: GameState = {
+  meta: {
+    planetName: '',
+    gameTime: 0,
+    timeSpeed: 1,
+    isPaused: false,
+    currentView: 'circle',
+    selectedSegment: null,
+  },
+  resources: {
+    money: 0,
+    power: { generated: 0, consumed: 0 },
+    pollution: 0,
+    researchPoints: 0,
+  },
+  planet: {
+    segments: [],
+    rotation: 0,
+    zoom: 1,
+  },
+  tech: {
+    unlockedIds: [],
+  },
+  ui: {
+    showBuildMenu: false,
+    showTechTree: false,
+  },
+};
+
+interface GameStateContextType {
+  state: GameState;
+  dispatch: React.Dispatch<GameAction>;
+}
+
+const GameStateContext = createContext<GameStateContextType | undefined>(undefined);
+
+export function GameStateProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(gameReducer, initialState);
+  const [isInitialized, setIsInitialized] = useState(false);
+
+  // Load tutorial world data and initialize state
+  useEffect(() => {
+    if (isInitialized) return;
+
+    const loadWorldData = async () => {
+      try {
+        // Load buildings cache first
+        await loadBuildingsCache();
+        
+        const response = await fetch('/data/worlds/tutorial.json');
+        const worldData = await response.json();
+
+        // Process segments from world data
+        const segments: Segment[] = worldData.initialPlanet.segments.map((seg: any) => ({
+          id: seg.id,
+          type: seg.building ? 'built' : seg.type,
+          treeVariant: seg.treeVariant,
+          rockType: seg.rockType,
+          building: seg.building,
+          subsurface: seg.subsurface || { type: null, fuelRemaining: 0 },
+          pollution: seg.pollution || 0,
+        }));
+
+        // Fill remaining segments with forest (up to 64 total)
+        while (segments.length < 64) {
+          const id = segments.length;
+          segments.push({
+            id,
+            type: 'forest',
+            subsurface: {
+              type: null,
+              fuelRemaining: 0,
+            },
+            pollution: 0,
+          });
+        }
+
+        // Initialize game state with world data
+        dispatch({
+          type: 'START_NEW_GAME',
+          worldId: worldData.worldId,
+          planetName: worldData.name,
+          segments,
+          startingResources: worldData.startingResources,
+          unlockedTech: worldData.unlockedTech || [],
+        });
+
+        setIsInitialized(true);
+
+        // Emit state initialized event for Phaser
+        if (window.gameEvents) {
+          window.gameEvents.emit('state:initialized', {
+            segments,
+            resources: worldData.startingResources,
+            unlockedTech: worldData.unlockedTech || [],
+          });
+        }
+      } catch (error) {
+        console.error('Failed to load world data:', error);
+      }
+    };
+
+    loadWorldData();
+  }, [isInitialized]);
+
+  // Listen for Phaser events
+  useEffect(() => {
+    const handleSegmentClicked = (segmentId: number) => {
+      dispatch({ type: 'SELECT_SEGMENT', id: segmentId });
+    };
+
+    const handleViewChanged = (view: 'circle' | 'arc') => {
+      dispatch({ type: 'SET_VIEW', view });
+    };
+
+    const handleSegmentSelected = (segmentId: number) => {
+      dispatch({ type: 'SELECT_SEGMENT', id: segmentId });
+    };
+
+    if (window.gameEvents) {
+      window.gameEvents.on('segment:clicked', handleSegmentClicked);
+      window.gameEvents.on('view:changed', handleViewChanged);
+      window.gameEvents.on('segment:selected', handleSegmentSelected);
+      
+      return () => {
+        window.gameEvents.off('segment:clicked', handleSegmentClicked);
+        window.gameEvents.off('view:changed', handleViewChanged);
+        window.gameEvents.off('segment:selected', handleSegmentSelected);
+      };
+    }
+  }, []);
+
+  // Emit planet:changed event when segments update
+  useEffect(() => {
+    if (isInitialized && window.gameEvents) {
+      window.gameEvents.emit('planet:changed', state.planet.segments);
+    }
+  }, [state.planet.segments, isInitialized]);
+
+  return (
+    <GameStateContext.Provider value={{ state, dispatch }}>
+      {children}
+    </GameStateContext.Provider>
+  );
+}
+
+export function useGameState() {
+  const context = useContext(GameStateContext);
+  if (context === undefined) {
+    throw new Error('useGameState must be used within a GameStateProvider');
+  }
+  return context;
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/context/GameStateContext.tsx
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/context/gameReducer.ts
+CATEGORY: TypeScript
+EXTENSION: .ts
+--------------------------------------------------------------------------------
+
+import { GameState, GameAction } from '../types/game.types';
+import { getBuildingDefinition } from '../utils/buildingCache';
+
+export function gameReducer(state: GameState, action: GameAction): GameState {
+  switch (action.type) {
+    case 'SELECT_SEGMENT':
+      return {
+        ...state,
+        meta: {
+          ...state.meta,
+          selectedSegment: action.id,
+        },
+      };
+
+    case 'SET_VIEW':
+      return {
+        ...state,
+        meta: {
+          ...state.meta,
+          currentView: action.view,
+        },
+      };
+
+    case 'SET_PAUSED':
+      return {
+        ...state,
+        meta: {
+          ...state.meta,
+          isPaused: action.paused,
+        },
+      };
+
+    case 'SET_TIME_SPEED':
+      return {
+        ...state,
+        meta: {
+          ...state.meta,
+          timeSpeed: action.speed,
+          isPaused: false, // Unpause when changing speed
+        },
+      };
+
+    case 'UPDATE_GAME_TIME':
+      return {
+        ...state,
+        meta: {
+          ...state.meta,
+          gameTime: action.time,
+        },
+      };
+
+    case 'UPDATE_RESOURCES':
+      return {
+        ...state,
+        resources: {
+          ...state.resources,
+          ...action.resources,
+        },
+      };
+
+    case 'UPDATE_SEGMENT':
+      return {
+        ...state,
+        planet: {
+          ...state.planet,
+          segments: state.planet.segments.map((seg) =>
+            seg.id === action.id ? { ...seg, ...action.segment } : seg
+          ),
+        },
+      };
+
+    case 'TOGGLE_BUILD_MENU':
+      return {
+        ...state,
+        ui: {
+          ...state.ui,
+          showBuildMenu: !state.ui.showBuildMenu,
+        },
+      };
+
+    case 'TOGGLE_TECH_TREE':
+      return {
+        ...state,
+        ui: {
+          ...state.ui,
+          showTechTree: !state.ui.showTechTree,
+        },
+      };
+
+    case 'UNLOCK_TECH':
+      return {
+        ...state,
+        tech: {
+          ...state.tech,
+          unlockedIds: [...state.tech.unlockedIds, action.techId],
+        },
+      };
+
+    case 'START_NEW_GAME':
+      return {
+        ...state,
+        meta: {
+          ...state.meta,
+          planetName: action.planetName,
+          gameTime: 0,
+          currentView: 'circle',
+          selectedSegment: null,
+        },
+        resources: {
+          money: action.startingResources.money,
+          power: { generated: 0, consumed: 0 },
+          pollution: 0,
+          researchPoints: action.startingResources.researchPoints,
+        },
+        planet: {
+          segments: action.segments,
+          rotation: 0,
+          zoom: 1,
+        },
+        tech: {
+          unlockedIds: action.unlockedTech,
+        },
+        ui: {
+          showBuildMenu: false,
+          showTechTree: false,
+        },
+      };
+
+    case 'HARVEST_SEGMENT': {
+      const segment = state.planet.segments.find(s => s.id === action.id);
+      if (!segment || segment.type !== 'forest' || state.resources.money < 500) {
+        return state; // Invalid harvest or insufficient funds
+      }
+
+      return {
+        ...state,
+        resources: {
+          ...state.resources,
+          money: state.resources.money - 500,
+          researchPoints: state.resources.researchPoints + 1,
+        },
+        planet: {
+          ...state.planet,
+          segments: state.planet.segments.map(s =>
+            s.id === action.id
+              ? { ...s, type: 'cleared' as const, treeVariant: undefined, rockType: undefined }
+              : s
+          ),
+        },
+      };
+    }
+
+    case 'BUILD_SEGMENT': {
+      const segment = state.planet.segments.find(s => s.id === action.segmentId);
+      if (!segment || segment.type !== 'cleared') {
+        return state; // Invalid build location
+      }
+
+      // Get building definition from cache
+      const buildingData = getBuildingDefinition(action.buildingType);
+      if (!buildingData) {
+        console.error(`Building definition not found: ${action.buildingType}`);
+        return state;
+      }
+
+      // Check tech requirement
+      if (buildingData.requiresTech && !state.tech.unlockedIds.includes(buildingData.requiresTech)) {
+        console.warn(`Tech requirement not met: ${buildingData.requiresTech}`);
+        return state;
+      }
+
+      // Check funds
+      if (state.resources.money < buildingData.cost) {
+        return state; // Insufficient funds
+      }
+
+      // Validate multi-segment placement
+      const occupiedSegments = [action.segmentId];
+      if (buildingData.segmentsOccupied > 1) {
+        const nextSegmentId = (action.segmentId + 1) % 64;
+        const nextSegment = state.planet.segments.find(s => s.id === nextSegmentId);
+        if (!nextSegment || nextSegment.type !== 'cleared') {
+          return state; // Adjacent segment not available
+        }
+        occupiedSegments.push(nextSegmentId);
+      }
+
+      // Check if any occupied segment already has a building
+      const hasExistingBuilding = occupiedSegments.some(id => {
+        const seg = state.planet.segments.find(s => s.id === id);
+        return seg && seg.type === 'built';
+      });
+      if (hasExistingBuilding) {
+        return state; // Segment already occupied
+      }
+
+      // Create building object
+      const building = {
+        type: action.buildingType,
+        primarySegment: action.segmentId,
+        occupiedSegments,
+        powered: false,
+        active: true,
+        timeBuilt: state.meta.gameTime,
+      };
+
+      // For power plants, check fuel availability from occupied segments
+      if (buildingData.fuelType) {
+        const hasFuel = occupiedSegments.some(id => {
+          const seg = state.planet.segments.find(s => s.id === id);
+          return seg && seg.subsurface.type === buildingData.fuelType && seg.subsurface.fuelRemaining > 0;
+        });
+        building.active = hasFuel;
+      }
+
+      // Update segments - only primary segment gets the full building object
+      const updatedSegments = state.planet.segments.map(s => {
+        if (occupiedSegments.includes(s.id)) {
+          if (s.id === action.segmentId) {
+            // Primary segment gets the building
+            return {
+              ...s,
+              type: 'built' as const,
+              building,
+            };
+          } else {
+            // Other occupied segments reference the same building but mark as occupied
+            return {
+              ...s,
+              type: 'built' as const,
+              building: {
+                ...building,
+                primarySegment: action.segmentId, // Keep reference to primary
+              },
+            };
+          }
+        }
+        return s;
+      });
+
+      return {
+        ...state,
+        resources: {
+          ...state.resources,
+          money: state.resources.money - buildingData.cost,
+        },
+        planet: {
+          ...state.planet,
+          segments: updatedSegments,
+        },
+      };
+    }
+
+    case 'DEMOLISH_SEGMENT': {
+      const segment = state.planet.segments.find(s => s.id === action.id);
+      if (!segment || segment.type !== 'built' || !segment.building) {
+        return state; // Invalid demolish
+      }
+
+      // Get building cost from cache for refund calculation
+      const buildingData = getBuildingDefinition(segment.building.type);
+      const buildingCost = buildingData?.cost || 1000; // Fallback if not found
+      const refund = buildingCost * 0.5;
+
+      // Get all occupied segments for this building
+      const occupiedSegments = segment.building.occupiedSegments;
+
+      // Clear building from all occupied segments
+      const updatedSegments = state.planet.segments.map(s => {
+        if (occupiedSegments.includes(s.id)) {
+          return {
+            ...s,
+            type: 'cleared' as const,
+            building: undefined,
+            pollution: Math.max(0, s.pollution - 1), // Small pollution reduction
+          };
+        }
+        return s;
+      });
+
+      return {
+        ...state,
+        resources: {
+          ...state.resources,
+          money: state.resources.money + refund,
+        },
+        planet: {
+          ...state.planet,
+          segments: updatedSegments,
+        },
+      };
+    }
+
+    default:
+      return state;
+  }
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/context/gameReducer.ts
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/game/PhaserGame.tsx
+CATEGORY: TypeScript
+EXTENSION: .tsx
+--------------------------------------------------------------------------------
+
+import { useEffect, useRef } from 'react';
+import Phaser from 'phaser';
+import PreloadScene from './scenes/PreloadScene';
+import MainScene from './scenes/MainScene';
+
+export default function PhaserGame() {
+  const gameRef = useRef<Phaser.Game | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!containerRef.current || gameRef.current) return;
+
+    const config: Phaser.Types.Core.GameConfig = {
+      type: Phaser.AUTO,
+      width: window.innerWidth,
+      height: window.innerHeight,
+      parent: containerRef.current,
+      backgroundColor: '#000000',
+      scene: [PreloadScene, MainScene],
+      physics: {
+        default: 'arcade',
+        arcade: {
+          debug: false,
+        },
+      },
+      scale: {
+        mode: Phaser.Scale.RESIZE,
+        autoCenter: Phaser.Scale.CENTER_BOTH,
+      },
+    };
+
+    gameRef.current = new Phaser.Game(config);
+
+    // Handle window resize
+    const handleResize = () => {
+      if (gameRef.current) {
+        gameRef.current.scale.resize(window.innerWidth, window.innerHeight);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      if (gameRef.current) {
+        gameRef.current.destroy(true);
+        gameRef.current = null;
+      }
+    };
+  }, []);
+
+  return <div ref={containerRef} style={{ width: '100%', height: '100%' }} />;
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/game/PhaserGame.tsx
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/game/entities/Building.ts
+CATEGORY: TypeScript
+EXTENSION: .ts
+--------------------------------------------------------------------------------
+
+// Building sprite management - to be implemented in Phase 3
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/game/entities/Building.ts
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/game/entities/Planet.ts
+CATEGORY: TypeScript
+EXTENSION: .ts
+--------------------------------------------------------------------------------
+
+// Planet rendering logic - to be implemented in Phase 2
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/game/entities/Planet.ts
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/game/entities/Segment.ts
+CATEGORY: TypeScript
+EXTENSION: .ts
+--------------------------------------------------------------------------------
+
+// Individual segment - to be implemented in Phase 2
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/game/entities/Segment.ts
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/game/scenes/MainScene.ts
+CATEGORY: TypeScript
+EXTENSION: .ts
+--------------------------------------------------------------------------------
+
+import Phaser from 'phaser';
+import { Segment } from '../../types/game.types';
+
+interface SegmentGraphics {
+  graphics: Phaser.GameObjects.Graphics;
+  polygon: Phaser.Geom.Polygon;
+  segment: Segment;
+  resourceCircle?: Phaser.GameObjects.Arc;
+}
+
+// Zoom configuration constants
+const ZOOM_CONFIG = {
+  ZOOMED_OUT_SCALE: 1.0,
+  ZOOMED_IN_SCALE: 3.4,
+  
+  // Camera positioning when zoomed in:
+  // Planet center: (centerX, centerY)
+  // Top of planet crust: (centerX, centerY - 220)
+  // CAMERA_OFFSET_Y: Vertical offset from top of planet
+  // Negative = camera center is ABOVE top arc (top arc appears below viewport center)
+  // Positive = camera center is BELOW top arc (top arc appears above viewport center)
+  // 
+  // Example: -180 means camera is 180px above planet top
+  // Top arc at centerY - 220, camera at centerY - 220 - 180 = centerY - 400
+  // Viewport center is at centerY - 400, so top arc appears 180px below viewport center
+  CAMERA_OFFSET_Y: -40,
+  
+  TRANSITION_DURATION: 500,
+};
+
+export default class MainScene extends Phaser.Scene {
+  private segments: Segment[] = [];
+  private segmentGraphics: Map<number, SegmentGraphics> = new Map();
+  private hoveredSegmentId: number | null = null;
+  private centerX: number = 0;
+  private centerY: number = 0;
+  
+  // Unified planet model
+  private planetContainer: Phaser.GameObjects.Container | null = null;
+  private wedgeOverlay: Phaser.GameObjects.Container | null = null;
+  private currentZoom: number = 1.0;
+  private planetRotation: number = 0; // Rotation in radians
+  private isDragging: boolean = false;
+  private dragStartX: number = 0;
+  private dragStartY: number = 0;
+  private dragStartRotation: number = 0;
+  private dragStartTime: number = 0;
+  private clickThreshold: number = 5; // Pixels moved to consider it a drag
+  private clickTimeThreshold: number = 200; // Milliseconds to consider it a click
+  private currentView: 'circle' | 'arc' = 'circle';
+  private selectedSegmentId: number | null = null;
+
+  constructor() {
+    super({ key: 'MainScene' });
+  }
+
+  create() {
+    // Set background
+    this.cameras.main.setBackgroundColor('#1a1a2e');
+    
+    // Get center of canvas (use actual camera dimensions for full screen)
+    this.centerX = this.cameras.main.width / 2;
+    this.centerY = this.cameras.main.height / 2;
+    
+    // Handle window resize to update center position
+    this.scale.on('resize', this.handleResize, this);
+
+    // Initialize segments from React state (source of truth)
+    // React state will be loaded via state:initialized event
+    this.segments = Array.from({ length: 64 }, (_, i) => ({
+      id: i,
+      type: 'forest' as const,
+      subsurface: {
+        type: null,
+        fuelRemaining: 0,
+      },
+      pollution: 0,
+    }));
+
+    // Create unified planet container at canvas center
+    this.planetContainer = this.add.container(this.centerX, this.centerY);
+    
+    // Center camera on planet initially
+    this.cameras.main.centerOn(this.centerX, this.centerY);
+    this.cameras.main.setZoom(ZOOM_CONFIG.ZOOMED_OUT_SCALE);
+    this.currentZoom = ZOOM_CONFIG.ZOOMED_OUT_SCALE;
+    
+    // Render the unified planet
+    this.renderUnifiedPlanet();
+
+    // Add visual debug markers to verify rotation center and camera positioning
+    // Red crosshair at planet center (should be below viewport when zoomed in)
+    const centerMarkerH = this.add.line(0, 0, -50, 0, 50, 0, 0xff0000, 1);
+    const centerMarkerV = this.add.line(0, 0, 0, -50, 0, 50, 0xff0000, 1);
+    centerMarkerH.setLineWidth(3);
+    centerMarkerV.setLineWidth(3);
+    this.planetContainer!.add(centerMarkerH);
+    this.planetContainer!.add(centerMarkerV);
+    
+    // Green marker at top of planet (segment 0 position)
+    const topMarker = this.add.circle(0, -220, 8, 0x00ff00, 0.8);
+    this.planetContainer!.add(topMarker);
+    
+    // Blue circle showing camera target area when zoomed in
+    const cameraTargetY = -220 + ZOOM_CONFIG.CAMERA_OFFSET_Y;
+    const cameraTarget = this.add.circle(0, cameraTargetY, 5, 0x0000ff, 0.6);
+    this.planetContainer!.add(cameraTarget);
+
+    // Set up input handlers
+    this.input.on('pointermove', this.handlePointerMove, this);
+    this.input.on('pointerdown', this.handlePointerDown, this);
+    this.input.on('pointerup', this.handlePointerUp, this);
+    
+    // Add pointer exit handlers to ensure dragging stops if pointer leaves canvas
+    this.input.on('pointerout', () => {
+      this.isDragging = false;
+    });
+    
+    this.input.on('pointerupoutside', () => {
+      this.isDragging = false;
+    });
+    
+    // Listen for events from React
+    if (window.gameEvents) {
+      window.gameEvents.on('segment:clicked', this.handleSegmentClick, this);
+      window.gameEvents.on('zoom:out', this.handleZoomOut, this);
+      window.gameEvents.on('planet:rotate', this.handleRotate, this);
+      
+      // Listen for state initialization and planet changes
+      window.gameEvents.on('state:initialized', this.handleStateInitialized, this);
+      window.gameEvents.on('planet:changed', this.handlePlanetChanged, this);
+    }
+
+    // Keyboard controls for rotation
+    this.input.keyboard?.on('keydown-LEFT', () => this.rotatePlanet(1));
+    this.input.keyboard?.on('keydown-RIGHT', () => this.rotatePlanet(-1));
+  }
+
+  private renderUnifiedPlanet() {
+    if (!this.planetContainer) return;
+
+    // Clear existing graphics (wedge overlay is managed separately at scene level)
+    this.planetContainer.removeAll(true);
+    
+    this.segmentGraphics.clear();
+
+    // Layer 1 - Core Glow (brown/orange gradient, always visible)
+    const coreGradient = this.add.graphics();
+    // Create gradient effect with multiple circles
+    for (let i = 0; i < 5; i++) {
+      const radius = 100 - (i * 15);
+      const alpha = 0.8 - (i * 0.1);
+      const color = i < 2 ? 0xff6600 : 0xff0000; // Orange to red transition
+      coreGradient.fillStyle(color, alpha);
+      coreGradient.fillCircle(0, 0, radius);
+    }
+    this.planetContainer.add(coreGradient);
+
+    // Layer 2 - Crust (brown circle, always visible)
+    // NOTE: Removed atmospheric glow circle - it was causing visual artifacts
+    const crust = this.add.circle(0, 0, 220, 0x8b4513); // Brown, larger radius
+    this.planetContainer.add(crust);
+
+    // Layer 4 - Subsurface resources (visible when zoomed in)
+    const resourceColors: Record<string, number> = {
+      coal_vein: 0x000000,
+      oil_pocket: 0x654321,
+      gas_deposit: 0xa9a9a9,
+      geothermal: 0xff6600,
+      uranium: 0x00ff00,
+    };
+
+    this.segments.forEach((seg, i) => {
+      if (!seg.subsurface || !seg.subsurface.type) return;
+      
+      // Angle relative to container (container rotation handles planet rotation)
+      const angle = (i / 64) * Math.PI * 2 - Math.PI / 2;
+      const x = Math.cos(angle) * 150;
+      const y = Math.sin(angle) * 150;
+      
+      const resource = this.add.circle(x, y, 15, resourceColors[seg.subsurface.type] || 0xffffff);
+      resource.setAlpha(this.currentZoom > 1.5 ? 1 : 0.3); // More visible when zoomed in
+      this.planetContainer?.add(resource);
+    });
+
+    // Layer 5 - Surface (buildings/trees on crust edge)
+    this.segments.forEach((seg, i) => {
+      // Angle relative to container (container rotation handles planet rotation)
+      // Segment 0 is at top (-π/2), segments increase clockwise
+      const angle = (i / 64) * Math.PI * 2 - Math.PI / 2;
+      const x = Math.cos(angle) * 220; // On crust edge
+      const y = Math.sin(angle) * 220;
+
+      if (seg.type === 'forest') {
+        // Tree placeholder
+        const tree = this.add.rectangle(x, y, 20, 30, 0x00aa00);
+        tree.setOrigin(0.5);
+        this.planetContainer?.add(tree);
+        
+        const treeText = this.add.text(x, y, 'TREE', {
+          fontSize: '8px',
+          color: '#ffffff',
+          fontStyle: 'bold',
+        });
+        treeText.setOrigin(0.5);
+        treeText.setAlpha(this.currentZoom > 1.5 ? 1 : 0); // Only visible when zoomed in
+        this.planetContainer?.add(treeText);
+      } else if (seg.type === 'built' && seg.building) {
+        // Only render building on primary segment (to avoid duplicates for multi-segment buildings)
+        if (seg.building.primarySegment === seg.id) {
+          const buildingType = seg.building.type;
+          const occupiedSegments = seg.building.occupiedSegments;
+          
+          // Calculate position for multi-segment buildings
+          let buildingX = x;
+          let buildingY = y;
+          let buildingWidth = 30;
+          let buildingHeight = 25;
+          
+          if (occupiedSegments.length > 1) {
+            // Multi-segment building: center between segments
+            const seg1 = occupiedSegments[0];
+            const seg2 = occupiedSegments[1];
+            const angle1 = (seg1 / 64) * Math.PI * 2 - Math.PI / 2;
+            const angle2 = (seg2 / 64) * Math.PI * 2 - Math.PI / 2;
+            const avgAngle = (angle1 + angle2) / 2;
+            buildingX = Math.cos(avgAngle) * 220;
+            buildingY = Math.sin(avgAngle) * 220;
+            buildingWidth = 80; // Wider for multi-segment
+            buildingHeight = 60;
+          }
+          
+          // Determine building appearance
+          let color = 0x808080;
+          let label = 'BUILD';
+
+          if (buildingType.includes('coal') || buildingType.includes('power_coal')) {
+            color = 0x333333;
+            label = 'COAL';
+            if (occupiedSegments.length === 1) {
+              buildingWidth = 40;
+              buildingHeight = 30;
+            }
+          } else if (buildingType.includes('house') || buildingType.includes('residential')) {
+            color = 0x808080;
+            label = 'HOUSE';
+          } else if (buildingType.includes('gas') || buildingType.includes('power_gas')) {
+            color = 0x654321;
+            label = 'GAS';
+            if (occupiedSegments.length === 1) {
+              buildingWidth = 40;
+              buildingHeight = 30;
+            }
+          } else if (buildingType.includes('solar') || buildingType.includes('power_solar')) {
+            color = 0xffd700;
+            label = 'SOLAR';
+            if (occupiedSegments.length === 1) {
+              buildingWidth = 40;
+              buildingHeight = 30;
+            }
+          }
+
+          const building = this.add.rectangle(buildingX, buildingY, buildingWidth, buildingHeight, color);
+          building.setOrigin(0.5);
+          this.planetContainer?.add(building);
+
+          const buildingText = this.add.text(buildingX, buildingY, label, {
+            fontSize: '10px',
+            color: '#ffffff',
+            fontStyle: 'bold',
+          });
+          buildingText.setOrigin(0.5);
+          buildingText.setAlpha(this.currentZoom > 1.5 ? 1 : 0); // Only visible when zoomed in
+          this.planetContainer?.add(buildingText);
+        }
+      }
+    });
+
+    // Layer 6 - Segment dividers (64 lines radiating from center)
+    for (let i = 0; i < 64; i++) {
+      // Angle relative to container (container rotation handles planet rotation)
+      const angle = (i / 64) * Math.PI * 2 - Math.PI / 2;
+      const line = this.add.line(
+        0, 0,
+        0, 0,
+        Math.cos(angle) * 250,
+        Math.sin(angle) * 250,
+        0xffffff
+      );
+      line.setOrigin(0, 0);
+      line.setAlpha(this.currentZoom > 1.5 ? 0.3 : 0.5); // Less visible when zoomed in
+      this.planetContainer.add(line);
+    }
+
+    // Layer 7 - Wedge overlay (for circle view coloring)
+    this.renderWedgeOverlay();
+    
+    // TEMPORARY: Visual marker for segment 0 (top position) - remove in production
+    // Uncomment to verify segment 0 is at 12 o'clock
+    // const marker = this.add.circle(0, -220, 10, 0xff0000); // Red dot at segment 0 position
+    // marker.setDepth(100);
+    // this.planetContainer.add(marker);
+  }
+
+  private renderWedgeOverlay() {
+    // Remove existing overlay
+    if (this.wedgeOverlay) {
+      this.wedgeOverlay.destroy();
+      this.wedgeOverlay = null;
+    }
+
+    // Only show wedges when zoomed out
+    if (this.currentZoom > 1.5) {
+      return;
+    }
+
+    // Create wedge overlay as a separate scene-level container (not inside planetContainer)
+    // This prevents it from rotating with the planet and causing artifacts
+    this.wedgeOverlay = this.add.container(this.centerX, this.centerY);
+    this.wedgeOverlay.setDepth(10); // Above everything
+    // Rotate the overlay container to match planet rotation
+    this.wedgeOverlay.setRotation(this.planetRotation);
+
+    const typeColors: Record<string, number> = {
+      forest: 0x00aa00,
+      cleared: 0x8b4513,
+      built: 0x808080,
+    };
+
+    const numSegments = 64;
+    const radius = 220;
+
+    // Draw colored wedges (in container-relative coordinates, no rotation needed - container handles it)
+    for (let i = 0; i < numSegments; i++) {
+      const segment = this.segments[i];
+      // Angles in container space (container rotation handles planet rotation)
+      const baseStartAngle = (i / numSegments) * Math.PI * 2 - Math.PI / 2;
+      const baseEndAngle = ((i + 1) / numSegments) * Math.PI * 2 - Math.PI / 2;
+
+      const color = typeColors[segment.type] || 0x00aa00;
+      
+      const wedge = this.add.graphics();
+      wedge.fillStyle(color, 0.7); // 70% alpha
+      wedge.lineStyle(1, 0xffffff, 0.3);
+      
+      // Draw relative to container center (0, 0)
+      wedge.beginPath();
+      wedge.moveTo(0, 0);
+      wedge.arc(
+        0,
+        0,
+        radius,
+        baseStartAngle,
+        baseEndAngle,
+        false
+      );
+      wedge.closePath();
+      wedge.fillPath();
+      wedge.strokePath();
+      
+      this.wedgeOverlay.add(wedge);
+    }
+
+    // Create hit areas for clicking
+    this.updateHitAreas();
+  }
+
+  private updateHitAreas() {
+    this.segmentGraphics.clear();
+    const numSegments = 64;
+    const radius = 250; // Slightly larger than planet for easier clicking
+
+    for (let i = 0; i < numSegments; i++) {
+      const segment = this.segments[i];
+      // Angles in world space (accounting for planet rotation)
+      const baseStartAngle = (i / numSegments) * Math.PI * 2 - Math.PI / 2;
+      const baseEndAngle = ((i + 1) / numSegments) * Math.PI * 2 - Math.PI / 2;
+      const startAngle = baseStartAngle + this.planetRotation;
+      const endAngle = baseEndAngle + this.planetRotation;
+
+      // Create polygon for hit detection
+      const points: Phaser.Geom.Point[] = [
+        new Phaser.Geom.Point(this.centerX, this.centerY),
+      ];
+      
+      // Add points along the arc
+      const numArcPoints = 10;
+      for (let j = 0; j <= numArcPoints; j++) {
+        const angle = startAngle + (endAngle - startAngle) * (j / numArcPoints);
+        points.push(
+          new Phaser.Geom.Point(
+            this.centerX + Math.cos(angle) * radius,
+            this.centerY + Math.sin(angle) * radius
+          )
+        );
+      }
+      
+      const polygon = new Phaser.Geom.Polygon(points);
+      
+      // Store reference for hit detection
+      // Note: graphics field is not used for hit detection (we use polygon), but required by interface
+      this.segmentGraphics.set(i, {
+        graphics: this.add.graphics(), // Dummy graphics object for type compatibility
+        polygon,
+        segment,
+      });
+    }
+  }
+
+  private rotateSegmentToTop(segmentId: number) {
+    // Calculate current angle of segment (in radians)
+    // Segment 0 is at -π/2 (top), segments increase clockwise
+    // Segment angle in world space: (segmentId / 64) * 2π - π/2
+    const segmentAngle = (segmentId / 64) * Math.PI * 2 - Math.PI / 2;
+    
+    // Calculate rotation needed to move segment to top (12 o'clock = -π/2)
+    // If segment is at angle A, we need to rotate by -A - (-π/2) = -A + π/2
+    // But since we want segment to end up at -π/2, we rotate by: -A - (-π/2) = -A + π/2
+    // Actually: targetRotation = -segmentAngle (to cancel out current angle) + offset to reach -π/2
+    // Since segment is at segmentAngle, to get it to -π/2: rotate by -π/2 - segmentAngle
+    const targetRotation = -Math.PI / 2 - segmentAngle;
+    
+    // Normalize rotation to -π to π range (shortest rotation)
+    let normalizedRotation = targetRotation % (Math.PI * 2);
+    if (normalizedRotation > Math.PI) {
+      normalizedRotation -= Math.PI * 2;
+    } else if (normalizedRotation < -Math.PI) {
+      normalizedRotation += Math.PI * 2;
+    }
+
+    return normalizedRotation;
+  }
+
+  private handleSegmentClick = (segmentId: number) => {
+    if (this.currentView === 'circle') {
+      // In circle view: zoom to segment
+      this.zoomToSegment(segmentId);
+    } else {
+      // In arc view: just select segment (opens panel, no zoom)
+      this.selectedSegmentId = segmentId;
+      // Emit event for React to show panel
+      if (window.gameEvents) {
+        window.gameEvents.emit('segment:selected', segmentId);
+      }
+    }
+  };
+
+  private zoomToSegment(segmentId: number) {
+    this.selectedSegmentId = segmentId;
+    
+    // Step 1: Rotate segment to top
+    const targetRotation = this.rotateSegmentToTop(segmentId);
+
+    // Update React state
+    if (window.gameEvents) {
+      window.gameEvents.emit('view:changed', 'arc');
+      window.gameEvents.emit('segment:selected', segmentId);
+    }
+
+    this.currentView = 'arc';
+
+    // Tween planet rotation
+    this.tweens.add({
+      targets: this.planetContainer,
+      rotation: targetRotation,
+      duration: ZOOM_CONFIG.TRANSITION_DURATION,
+      ease: 'Cubic.easeInOut',
+      onUpdate: () => {
+        this.planetRotation = this.planetContainer!.rotation;
+        this.updatePlanetRotation(); // Update rotation without full re-render
+      },
+      onComplete: () => {
+        this.planetRotation = this.planetContainer!.rotation;
+        this.renderUnifiedPlanet(); // Final render with correct rotation
+        
+        // Step 2: After rotation completes, zoom + pan camera
+        this.zoomAndPanCamera(segmentId);
+      },
+    });
+  }
+
+  private zoomAndPanCamera(_segmentId: number) {
+    // CRITICAL: Camera position is based on planet center, NOT segment position
+    // This ensures camera stays fixed during rotation
+    // Planet center: (centerX, centerY)
+    // Top of planet crust: (centerX, centerY - 220)
+    // Camera target: (centerX, centerY - 220 + CAMERA_OFFSET_Y)
+    const targetCameraX = this.centerX;  // Always center horizontally
+    const targetCameraY = this.centerY - 220 + ZOOM_CONFIG.CAMERA_OFFSET_Y;
+    
+    // Store starting camera position
+    const startScrollX = this.cameras.main.scrollX;
+    const startScrollY = this.cameras.main.scrollY;
+    
+    // Tween camera zoom and pan
+    this.tweens.add({
+      targets: this,
+      currentZoom: ZOOM_CONFIG.ZOOMED_IN_SCALE,
+      duration: ZOOM_CONFIG.TRANSITION_DURATION,
+      ease: 'Cubic.easeInOut',
+      onUpdate: (tween) => {
+        const progress = tween.progress;
+        const currentZoom = Phaser.Math.Linear(
+          ZOOM_CONFIG.ZOOMED_OUT_SCALE,
+          ZOOM_CONFIG.ZOOMED_IN_SCALE,
+          progress
+        );
+        this.cameras.main.setZoom(currentZoom);
+        
+        // Interpolate camera position
+        const currentScrollX = Phaser.Math.Linear(startScrollX, targetCameraX, progress);
+        const currentScrollY = Phaser.Math.Linear(startScrollY, targetCameraY, progress);
+        this.cameras.main.centerOn(currentScrollX, currentScrollY);
+        
+        this.renderWedgeOverlay(); // Update wedge visibility
+      },
+      onComplete: () => {
+        this.currentZoom = ZOOM_CONFIG.ZOOMED_IN_SCALE;
+        // CRITICAL: Camera position is now FIXED at this position
+        // It will NOT move during subsequent rotations
+        this.cameras.main.centerOn(targetCameraX, targetCameraY);
+        this.renderWedgeOverlay(); // Final wedge update
+      },
+    });
+    
+    // Fade out wedge overlay
+    if (this.wedgeOverlay) {
+      this.tweens.add({
+        targets: this.wedgeOverlay,
+        alpha: 0,
+        duration: ZOOM_CONFIG.TRANSITION_DURATION,
+        ease: 'Cubic.easeInOut',
+      });
+    }
+  }
+
+  private handleZoomOut = () => {
+    if (this.currentView === 'arc') {
+      this.zoomOut();
+    }
+  };
+
+  private zoomOut() {
+    // Update React state
+    if (window.gameEvents) {
+      window.gameEvents.emit('view:changed', 'circle');
+    }
+
+    this.currentView = 'circle';
+    this.selectedSegmentId = null;
+
+    // Tween camera zoom and pan back to center
+    this.tweens.add({
+      targets: this,
+      currentZoom: ZOOM_CONFIG.ZOOMED_OUT_SCALE,
+      duration: ZOOM_CONFIG.TRANSITION_DURATION,
+      ease: 'Cubic.easeInOut',
+      onUpdate: (tween) => {
+        const progress = tween.progress;
+        const currentZoom = Phaser.Math.Linear(
+          ZOOM_CONFIG.ZOOMED_IN_SCALE,
+          ZOOM_CONFIG.ZOOMED_OUT_SCALE,
+          progress
+        );
+        this.cameras.main.setZoom(currentZoom);
+        
+        // Interpolate camera position back to center
+        const startScrollX = this.cameras.main.scrollX;
+        const startScrollY = this.cameras.main.scrollY;
+        const currentScrollX = Phaser.Math.Linear(startScrollX, this.centerX, progress);
+        const currentScrollY = Phaser.Math.Linear(startScrollY, this.centerY, progress);
+        this.cameras.main.centerOn(currentScrollX, currentScrollY);
+        
+        this.renderWedgeOverlay(); // Show wedges again
+      },
+      onComplete: () => {
+        this.currentZoom = ZOOM_CONFIG.ZOOMED_OUT_SCALE;
+        this.cameras.main.centerOn(this.centerX, this.centerY);
+        this.renderWedgeOverlay(); // Final wedge update
+      },
+    });
+
+    // Fade in wedge overlay
+    if (this.wedgeOverlay) {
+      this.wedgeOverlay.setAlpha(0);
+      this.tweens.add({
+        targets: this.wedgeOverlay,
+        alpha: 0.7,
+        duration: ZOOM_CONFIG.TRANSITION_DURATION,
+        ease: 'Cubic.easeInOut',
+      });
+    }
+
+    // Planet rotation stays the same (preserves position)
+  }
+
+  private handleRotate = (direction: 'left' | 'right') => {
+    if (this.currentView === 'arc') {
+      this.rotatePlanet(direction === 'left' ? 1 : -1);
+    }
+  };
+
+  private rotatePlanet(direction: number) {
+    // Rotate by one segment (2π/64)
+    const segmentAngle = (Math.PI * 2) / 64;
+    const targetRotation = this.planetRotation + (direction * segmentAngle);
+
+    this.tweens.add({
+      targets: this.planetContainer,
+      rotation: targetRotation,
+      duration: 300,
+      ease: 'Cubic.easeInOut',
+      onUpdate: () => {
+        this.planetRotation = this.planetContainer!.rotation;
+        this.updatePlanetRotation(); // Update rotation without full re-render
+        // Camera NEVER moves during rotation - it stays fixed
+      },
+      onComplete: () => {
+        this.planetRotation = this.planetContainer!.rotation;
+        this.renderUnifiedPlanet(); // Final render with correct rotation
+        this.updateHitAreas(); // Update hit areas
+        // Camera NEVER moves during rotation - it stays fixed
+      },
+    });
+  }
+
+
+  private updatePlanetRotation() {
+    // Update rotation of planet container without full re-render
+    // This is called during tweens for smooth rotation
+    if (!this.planetContainer) return;
+    
+    // Update wedge overlay rotation to match planet rotation
+    if (this.wedgeOverlay && this.currentZoom <= 1.5) {
+      this.wedgeOverlay.setRotation(this.planetRotation);
+      this.renderWedgeOverlay(); // Re-render to update hit areas
+    }
+    
+    // Update hit areas
+    this.updateHitAreas();
+  }
+
+  private handlePointerMove(pointer: Phaser.Input.Pointer) {
+    // CRITICAL: Only process drag if pointer is currently pressed
+    if (!pointer.isDown) {
+      // Mouse is just moving (not pressed) - only do hover detection
+      if (this.currentView === 'circle') {
+        let newHoveredId: number | null = null;
+
+        for (const [id, segGraphics] of this.segmentGraphics.entries()) {
+          if (Phaser.Geom.Polygon.Contains(segGraphics.polygon, pointer.x, pointer.y)) {
+            newHoveredId = id;
+            break;
+          }
+        }
+
+        if (newHoveredId !== this.hoveredSegmentId) {
+          this.hoveredSegmentId = newHoveredId;
+          // Could add hover highlight here if needed
+        }
+      }
+      return; // Exit early - don't process drag
+    }
+    
+    // Rest of the existing drag logic...
+    const dragDistance = Math.sqrt(
+      Math.pow(pointer.x - this.dragStartX, 2) + 
+      Math.pow(pointer.y - this.dragStartY, 2)
+    );
+    
+    // If movement exceeds threshold, start dragging
+    if (dragDistance > this.clickThreshold) {
+      this.isDragging = true;
+    }
+    
+    if (this.isDragging) {
+      // Handle drag rotation (works in both circle and arc view)
+      // Always rotate around planet center (planetContainer position)
+      const deltaX = pointer.x - this.dragStartX;
+      const rotationSensitivity = 0.01; // 1 pixel = 0.01 radians
+      const deltaRotation = deltaX * rotationSensitivity;
+      
+      const newRotation = this.dragStartRotation + deltaRotation;
+      
+      // Rotate planet around its center
+      this.planetContainer!.rotation = newRotation;
+      this.planetRotation = newRotation;
+      
+      // Update visuals without full re-render
+      this.updatePlanetRotation();
+      
+      // Camera NEVER moves during drag - only planet rotates
+    }
+  }
+
+  private handlePointerDown(pointer: Phaser.Input.Pointer) {
+    // Start tracking drag (works in both views)
+    this.isDragging = false; // Will be set to true if movement exceeds threshold
+    this.dragStartX = pointer.x;
+    this.dragStartY = pointer.y;
+    this.dragStartRotation = this.planetRotation;
+    this.dragStartTime = this.time.now;
+  }
+
+  private handlePointerUp(pointer: Phaser.Input.Pointer) {
+    const dragDistance = Math.sqrt(
+      Math.pow(pointer.x - this.dragStartX, 2) + 
+      Math.pow(pointer.y - this.dragStartY, 2)
+    );
+    const dragTime = this.time.now - this.dragStartTime;
+    
+    // Only treat as click if:
+    // 1. Movement was small (within threshold)
+    // 2. Time was short (quick click)
+    const isClick = dragDistance < this.clickThreshold && 
+                    dragTime < this.clickTimeThreshold;
+    
+    if (isClick && !this.isDragging) {
+      // Check which segment was clicked (works in both circle and arc view)
+      for (const [id, segGraphics] of this.segmentGraphics.entries()) {
+        if (Phaser.Geom.Polygon.Contains(segGraphics.polygon, pointer.x, pointer.y)) {
+          console.log(`Clicked segment ${id}`);
+          
+          // Emit event for React (handles zoom in circle view, panel in arc view)
+          if (window.gameEvents) {
+            window.gameEvents.emit('segment:clicked', id);
+          }
+          
+          break;
+        }
+      }
+    }
+    
+    this.isDragging = false;
+  }
+
+  private handleStateInitialized = (data: { segments: Segment[]; resources: any; unlockedTech: string[] }) => {
+    // Sync segments from React state (source of truth)
+    this.segments = data.segments;
+    this.renderUnifiedPlanet();
+  };
+
+  private handlePlanetChanged = (segments: Segment[]) => {
+    // React state updated segments - sync and re-render
+    this.segments = segments;
+    this.renderUnifiedPlanet();
+  };
+
+  private handleResize = (gameSize: Phaser.Structs.Size) => {
+    // Update center position when window resizes
+    this.centerX = gameSize.width / 2;
+    this.centerY = gameSize.height / 2;
+    
+    // Update planet container position
+    if (this.planetContainer) {
+      this.planetContainer.setPosition(this.centerX, this.centerY);
+    }
+    
+    // Update wedge overlay position
+    if (this.wedgeOverlay) {
+      this.wedgeOverlay.setPosition(this.centerX, this.centerY);
+    }
+    
+    // Update camera center if zoomed out
+    if (this.currentView === 'circle') {
+      this.cameras.main.centerOn(this.centerX, this.centerY);
+    }
+    // If zoomed in, camera position is already fixed relative to planet center
+  }
+}
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/game/scenes/MainScene.ts
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/game/scenes/PreloadScene.ts
+CATEGORY: TypeScript
+EXTENSION: .ts
+--------------------------------------------------------------------------------
+
+import Phaser from 'phaser';
+
+export default class PreloadScene extends Phaser.Scene {
+  constructor() {
+    super({ key: 'PreloadScene' });
+  }
+
+  preload() {
+    // Load all JSON data files
+    this.load.json('buildings', '/data/buildings.json');
+    this.load.json('techTree', '/data/tech_tree.json');
+    this.load.json('subsurfaceResources', '/data/subsurface_resources.json');
+    this.load.json('tutorial', '/data/worlds/tutorial.json');
+  }
+
+  create() {
+    // Get loaded JSON data
+    const buildings = this.cache.json.get('buildings');
+    const techTree = this.cache.json.get('techTree');
+    const subsurfaceResources = this.cache.json.get('subsurfaceResources');
+    const tutorial = this.cache.json.get('tutorial');
+
+    // Log all JSON data to console
+    console.log('=== Loaded Game Data ===');
+    console.log('Buildings:', buildings);
+    console.log('Tech Tree:', techTree);
+    console.log('Subsurface Resources:', subsurfaceResources);
+    console.log('Tutorial World:', tutorial);
+    console.log('========================');
+
+    // Emit loading complete event
+    if (window.gameEvents) {
+      window.gameEvents.emit('loading:complete');
+    }
+
+    // Start MainScene (will be created later)
+    this.scene.start('MainScene');
+  }
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/game/scenes/PreloadScene.ts
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/game/scenes/UIScene.ts
+CATEGORY: TypeScript
+EXTENSION: .ts
+--------------------------------------------------------------------------------
+
+import Phaser from 'phaser';
+
+// Optional Phaser UI overlay scene
+export default class UIScene extends Phaser.Scene {
+  constructor() {
+    super({ key: 'UIScene' });
+  }
+
+  create() {
+    // Placeholder for future Phaser UI elements
+  }
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/game/scenes/UIScene.ts
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/game/utils/assetLoader.ts
+CATEGORY: TypeScript
+EXTENSION: .ts
+--------------------------------------------------------------------------------
+
+// Dynamic image loading - to be implemented in Phase 3
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/game/utils/assetLoader.ts
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/game/utils/geometry.ts
+CATEGORY: TypeScript
+EXTENSION: .ts
+--------------------------------------------------------------------------------
+
+// Circle/arc math utilities - to be implemented in Phase 2
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/game/utils/geometry.ts
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/hooks/useGameState.ts
+CATEGORY: TypeScript
+EXTENSION: .ts
+--------------------------------------------------------------------------------
+
+// Re-export from context for convenience
+export { useGameState } from '../context/GameStateContext';
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/hooks/useGameState.ts
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/hooks/usePhaserEvents.ts
+CATEGORY: TypeScript
+EXTENSION: .ts
+--------------------------------------------------------------------------------
+
+// Phaser events hook - to be implemented in Phase 2
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/hooks/usePhaserEvents.ts
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/hooks/useSaveLoad.ts
+CATEGORY: TypeScript
+EXTENSION: .ts
+--------------------------------------------------------------------------------
+
+// Save/load hook - to be implemented in Phase 8
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/hooks/useSaveLoad.ts
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/main.tsx
+CATEGORY: TypeScript
+EXTENSION: .tsx
+--------------------------------------------------------------------------------
+
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { EventEmitter } from 'eventemitter3';
+import App from './App';
+import './styles/global.css';
+
+// Initialize global EventEmitter bridge for Phaser ↔ React communication
+window.gameEvents = new EventEmitter();
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/main.tsx
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/types/building.types.ts
+CATEGORY: TypeScript
+EXTENSION: .ts
+--------------------------------------------------------------------------------
+
+export interface BuildingDefinition {
+  id: string;
+  name: string;
+  category: 'residential' | 'commercial' | 'power';
+  cost: number;
+  powerConsumption?: number;
+  powerGeneration?: number;
+  powerRange?: number;
+  incomePerMinute?: number;
+  pollutionPerMinute: number;
+  segmentsOccupied: number;
+  primarySegment?: number | null; // Set on placement
+  occupiedSegments?: number[]; // Set on placement
+  image: string;
+  requiresTech: string | null;
+  fuelType?: string | null;
+  fuelConsumptionRate?: number; // Units per minute
+}
+
+export interface BuildingsData {
+  buildings: BuildingDefinition[];
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/types/building.types.ts
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/types/game.types.ts
+CATEGORY: TypeScript
+EXTENSION: .ts
+--------------------------------------------------------------------------------
+
+// Global game state structure
+export interface GameState {
+  meta: {
+    planetName: string;
+    gameTime: number; // Total seconds elapsed
+    timeSpeed: 1 | 2 | 5; // Game speed multiplier
+    isPaused: boolean;
+    currentView: 'circle' | 'arc';
+    selectedSegment: number | null;
+  };
+  resources: {
+    money: number;
+    power: { generated: number; consumed: number };
+    pollution: number; // Total planet pollution
+    researchPoints: number;
+  };
+  planet: {
+    segments: Segment[];
+    rotation: number; // 0-63
+    zoom: number; // 0.5, 1, 2
+  };
+  tech: {
+    unlockedIds: string[];
+  };
+  ui: {
+    showBuildMenu: boolean;
+    showTechTree: boolean;
+  };
+}
+
+export interface Segment {
+  id: number; // 0-63
+  type: 'forest' | 'cleared' | 'built';
+  
+  // If forest
+  treeVariant?: string; // 'oak_1', 'pine_1', etc.
+  rockType?: string; // 'small', 'medium', 'large'
+  
+  // If built
+  building?: {
+    type: string; // Building ID from buildings.json
+    primarySegment: number; // Lower ID of occupied segments
+    occupiedSegments: number[]; // All segment IDs this building occupies
+    powered: boolean;
+    active: boolean; // For power plants: true if fuel available
+    fuelRemaining?: number; // For power plants: remaining fuel
+    timeBuilt: number; // Game time when built (seconds)
+  };
+  
+  // Always present
+  subsurface: {
+    type: string | null; // Resource type ('coal_vein', 'oil_pocket', etc.)
+    fuelRemaining: number; // Remaining fuel units (0 if no resource)
+  };
+  pollution: number; // Local pollution (no hard cap, but visual tiers)
+}
+
+export type GameAction =
+  | { type: 'SELECT_SEGMENT'; id: number | null }
+  | { type: 'SET_VIEW'; view: 'circle' | 'arc' }
+  | { type: 'SET_PAUSED'; paused: boolean }
+  | { type: 'SET_TIME_SPEED'; speed: 1 | 2 | 5 }
+  | { type: 'UPDATE_GAME_TIME'; time: number }
+  | { type: 'UPDATE_RESOURCES'; resources: Partial<GameState['resources']> }
+  | { type: 'UPDATE_SEGMENT'; id: number; segment: Partial<Segment> }
+  | { type: 'TOGGLE_BUILD_MENU' }
+  | { type: 'TOGGLE_TECH_TREE' }
+  | { type: 'UNLOCK_TECH'; techId: string }
+  | { type: 'START_NEW_GAME'; worldId: string; planetName: string; segments: Segment[]; startingResources: { money: number; researchPoints: number }; unlockedTech: string[] }
+  | { type: 'HARVEST_SEGMENT'; id: number }
+  | { type: 'BUILD_SEGMENT'; segmentId: number; buildingType: string }
+  | { type: 'DEMOLISH_SEGMENT'; id: number };
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/types/game.types.ts
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/types/global.d.ts
+CATEGORY: TypeScript
+EXTENSION: .ts
+--------------------------------------------------------------------------------
+
+import { EventEmitter } from 'eventemitter3';
+
+declare global {
+  interface Window {
+    gameEvents: EventEmitter;
+  }
+}
+
+export {};
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/types/global.d.ts
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/types/world.types.ts
+CATEGORY: TypeScript
+EXTENSION: .ts
+--------------------------------------------------------------------------------
+
+import { Segment } from './game.types';
+
+export interface WorldData {
+  worldId: string;
+  name: string;
+  description: string;
+  difficulty: number;
+  startingResources: {
+    money: number;
+    researchPoints: number;
+  };
+  victoryConditions: {
+    poweredBuildings: number;
+    maxPollution: number;
+    timeLimit: number | null; // Optional: seconds (null = no limit)
+  };
+  initialPlanet: {
+    segments: Segment[];
+  };
+  unlockedTech: string[];
+  tutorialSteps?: Array<{
+    trigger: string;
+    message: string;
+    highlightSegment?: number;
+  }>;
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/types/world.types.ts
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/utils/buildingCache.ts
+CATEGORY: TypeScript
+EXTENSION: .ts
+--------------------------------------------------------------------------------
+
+// Global cache for building definitions
+// Loaded once at app start, accessed by reducer
+
+interface BuildingDefinition {
+  id: string;
+  name: string;
+  category: string;
+  cost: number;
+  powerConsumption?: number;
+  powerGeneration?: number;
+  powerRange?: number;
+  pollutionPerMinute: number;
+  fuelType?: string | null;
+  fuelConsumptionRate?: number;
+  segmentsOccupied: number;
+  image: string;
+  requiresTech?: string | null;
+}
+
+let buildingsCache: BuildingDefinition[] | null = null;
+
+export async function loadBuildingsCache(): Promise<void> {
+  if (buildingsCache) return; // Already loaded
+
+  try {
+    const response = await fetch('/data/buildings.json');
+    const data = await response.json();
+    buildingsCache = data.buildings || [];
+  } catch (error) {
+    console.error('Failed to load buildings cache:', error);
+    buildingsCache = [];
+  }
+}
+
+export function getBuildingDefinition(buildingId: string): BuildingDefinition | null {
+  if (!buildingsCache) {
+    console.warn('Buildings cache not loaded yet');
+    return null;
+  }
+  return buildingsCache.find(b => b.id === buildingId) || null;
+}
+
+export function getAllBuildings(): BuildingDefinition[] {
+  return buildingsCache || [];
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/utils/buildingCache.ts
+--------------------------------------------------------------------------------
+
+
+================================================================================
+CATEGORY: HTML (1 files)
+================================================================================
+
+
+--------------------------------------------------------------------------------
+FILE: index.html
+CATEGORY: HTML
+EXTENSION: .html
+--------------------------------------------------------------------------------
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Power Planets</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: index.html
+--------------------------------------------------------------------------------
+
+
+================================================================================
+CATEGORY: CSS (3 files)
+================================================================================
+
+
+--------------------------------------------------------------------------------
+FILE: src/components/panels/BuildMenuPanel.css
+CATEGORY: CSS
+EXTENSION: .css
+--------------------------------------------------------------------------------
+
+.build-menu-panel {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 400px;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.85);
+  padding: 20px;
+  transform: translateX(0);
+  transition: transform 300ms ease-in-out;
+  z-index: 10;
+  pointer-events: auto;
+  color: #ffffff;
+  overflow-y: auto;
+  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.panel-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.close-button {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background-color 0.2s;
+}
+
+.close-button:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.panel-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.category-tabs {
+  display: flex;
+  gap: 10px;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+  padding-bottom: 10px;
+}
+
+.tab-button {
+  padding: 8px 16px;
+  background: transparent;
+  border: none;
+  color: #cccccc;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all 0.2s;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -12px;
+}
+
+.tab-button:hover {
+  color: #ffffff;
+}
+
+.tab-button.active {
+  color: #2196f3;
+  border-bottom-color: #2196f3;
+}
+
+.building-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.building-card {
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  transition: all 0.2s;
+}
+
+.building-card:hover:not(.disabled):not(.locked) {
+  border-color: #2196f3;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.building-card.disabled {
+  opacity: 0.5;
+}
+
+.building-card.locked {
+  opacity: 0.6;
+  border-color: #666666;
+}
+
+.building-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.building-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.locked-badge {
+  font-size: 12px;
+  color: #ff9800;
+}
+
+.building-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 15px;
+}
+
+.stat {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.stat-label {
+  color: #cccccc;
+}
+
+.stat-value {
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.building-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.cost {
+  font-size: 16px;
+  font-weight: bold;
+  color: #ffd700;
+}
+
+.build-button {
+  padding: 8px 20px;
+  background: #4caf50;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.build-button:hover:not(:disabled) {
+  background: #45a049;
+  transform: translateY(-2px);
+}
+
+.build-button:disabled {
+  background: #666666;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.tech-requirement {
+  margin-top: 10px;
+  padding: 8px;
+  background: rgba(255, 152, 0, 0.2);
+  border-radius: 4px;
+  font-size: 12px;
+  color: #ff9800;
+  text-align: center;
+}
+
+.no-buildings {
+  text-align: center;
+  color: #cccccc;
+  padding: 40px 20px;
+  font-style: italic;
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/components/panels/BuildMenuPanel.css
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/components/panels/SegmentDetailPanel.css
+CATEGORY: CSS
+EXTENSION: .css
+--------------------------------------------------------------------------------
+
+.segment-detail-panel {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 300px;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.85);
+  padding: 20px;
+  transform: translateX(0);
+  transition: transform 300ms ease-in-out;
+  z-index: 10;
+  pointer-events: auto;
+  color: #ffffff;
+  overflow-y: auto;
+  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.panel-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.close-button {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background-color 0.2s;
+}
+
+.close-button:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.panel-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.info-section {
+  padding: 15px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+}
+
+.info-section h3 {
+  margin: 0 0 10px 0;
+  font-size: 14px;
+  color: #cccccc;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.info-section p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.action-button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.harvest-button {
+  background: #4caf50;
+  color: #ffffff;
+}
+
+.harvest-button:hover:not(:disabled) {
+  background: #45a049;
+  transform: translateY(-2px);
+}
+
+.harvest-button:disabled {
+  background: #666666;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.build-button {
+  background: #2196f3;
+  color: #ffffff;
+}
+
+.build-button:hover {
+  background: #1976d2;
+  transform: translateY(-2px);
+}
+
+.demolish-button {
+  background: #f44336;
+  color: #ffffff;
+}
+
+.demolish-button:hover {
+  background: #d32f2f;
+  transform: translateY(-2px);
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/components/panels/SegmentDetailPanel.css
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: src/styles/global.css
+CATEGORY: CSS
+EXTENSION: .css
+--------------------------------------------------------------------------------
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+#root {
+  width: 100vw;
+  height: 100vh;
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: src/styles/global.css
+--------------------------------------------------------------------------------
+
+
+================================================================================
+CATEGORY: JSON (4 files)
+================================================================================
+
+
+--------------------------------------------------------------------------------
+FILE: public/data/buildings.json
+CATEGORY: JSON
+EXTENSION: .json
+--------------------------------------------------------------------------------
+
+{
+  "buildings": [
+    {
+      "id": "residential_house_1",
+      "name": "Small House",
+      "category": "residential",
+      "cost": 1000,
+      "powerConsumption": 1,
+      "incomePerMinute": 50,
+      "pollutionPerMinute": 0,
+      "segmentsOccupied": 1,
+      "primarySegment": null,
+      "occupiedSegments": [],
+      "image": "surface/buildings/residential/house_1.png",
+      "requiresTech": null
+    },
+    {
+      "id": "residential_house_2",
+      "name": "Large House",
+      "category": "residential",
+      "cost": 2500,
+      "powerConsumption": 1,
+      "incomePerMinute": 150,
+      "pollutionPerMinute": 0,
+      "segmentsOccupied": 1,
+      "image": "surface/buildings/residential/house_2.png",
+      "requiresTech": "habitation_1"
+    },
+    {
+      "id": "residential_apartment",
+      "name": "Apartment Complex",
+      "category": "residential",
+      "cost": 5000,
+      "powerConsumption": 2,
+      "incomePerMinute": 400,
+      "pollutionPerMinute": 0.1,
+      "segmentsOccupied": 1,
+      "image": "surface/buildings/residential/apartment.png",
+      "requiresTech": "habitation_2"
+    },
+    {
+      "id": "power_coal_1",
+      "name": "Coal Plant",
+      "category": "power",
+      "cost": 2500,
+      "powerGeneration": 5,
+      "powerRange": 3,
+      "pollutionPerMinute": 2,
+      "fuelType": "coal",
+      "fuelConsumptionRate": 1.0,
+      "segmentsOccupied": 2,
+      "image": "surface/buildings/power/coal_plant.png",
+      "requiresTech": "coal_plant"
+    },
+    {
+      "id": "power_gas_1",
+      "name": "Gas Plant",
+      "category": "power",
+      "cost": 4000,
+      "powerGeneration": 5,
+      "powerRange": 3,
+      "pollutionPerMinute": 1,
+      "fuelType": "gas",
+      "fuelConsumptionRate": 1.0,
+      "segmentsOccupied": 2,
+      "image": "surface/buildings/power/gas_plant.png",
+      "requiresTech": "gas_power"
+    },
+    {
+      "id": "power_solar_1",
+      "name": "Solar Farm",
+      "category": "power",
+      "cost": 5000,
+      "powerGeneration": 3,
+      "powerRange": 2,
+      "pollutionPerMinute": 0,
+      "fuelType": null,
+      "fuelConsumptionRate": 0,
+      "segmentsOccupied": 2,
+      "image": "surface/buildings/power/solar_farm.png",
+      "requiresTech": "solar_power"
+    }
+  ]
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: public/data/buildings.json
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: public/data/subsurface_resources.json
+CATEGORY: JSON
+EXTENSION: .json
+--------------------------------------------------------------------------------
+
+{
+  "resources": {
+    "coal_vein": {
+      "totalFuel": 100,
+      "depletionMultiplier": 1.0,
+      "name": "Coal Vein"
+    },
+    "oil_pocket": {
+      "totalFuel": 150,
+      "depletionMultiplier": 1.0,
+      "name": "Oil Pocket"
+    },
+    "gas_deposit": {
+      "totalFuel": 200,
+      "depletionMultiplier": 1.0,
+      "name": "Gas Deposit"
+    },
+    "geothermal": {
+      "totalFuel": 10000,
+      "depletionMultiplier": 0.1,
+      "name": "Geothermal Source"
+    },
+    "uranium": {
+      "totalFuel": 500,
+      "depletionMultiplier": 1.0,
+      "name": "Uranium Deposit"
+    }
+  }
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: public/data/subsurface_resources.json
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: public/data/tech_tree.json
+CATEGORY: JSON
+EXTENSION: .json
+--------------------------------------------------------------------------------
+
+{
+  "nodes": [
+    {
+      "id": "coal_plant",
+      "name": "Coal Power",
+      "description": "Basic power generation using coal",
+      "cost": 0,
+      "prerequisites": [],
+      "unlocks": ["power_coal_1"],
+      "branch": "energy"
+    },
+    {
+      "id": "gas_power",
+      "name": "Natural Gas",
+      "description": "Cleaner than coal, 50% less pollution",
+      "cost": 1000,
+      "prerequisites": ["coal_plant"],
+      "unlocks": ["power_gas_1"],
+      "branch": "energy"
+    },
+    {
+      "id": "solar_power",
+      "name": "Solar Energy",
+      "description": "Clean renewable energy from the sun",
+      "cost": 2000,
+      "prerequisites": ["gas_power"],
+      "unlocks": ["power_solar_1"],
+      "branch": "energy"
+    },
+    {
+      "id": "pollution_filter_1",
+      "name": "Basic Filters",
+      "description": "Reduce pollution from all plants by 25%",
+      "cost": 1500,
+      "prerequisites": ["coal_plant"],
+      "unlocks": [],
+      "branch": "pollution",
+      "effect": {
+        "type": "pollution_reduction",
+        "value": 0.25
+      }
+    },
+    {
+      "id": "building_capacity_1",
+      "name": "Efficient Design",
+      "description": "Buildings consume 20% less power",
+      "cost": 1200,
+      "prerequisites": [],
+      "unlocks": [],
+      "branch": "infrastructure",
+      "effect": {
+        "type": "power_efficiency",
+        "value": 0.20
+      }
+    }
+  ],
+  "branches": [
+    {
+      "id": "energy",
+      "name": "Energy Production",
+      "color": "#FFD700"
+    },
+    {
+      "id": "pollution",
+      "name": "Pollution Control",
+      "color": "#00FF00"
+    },
+    {
+      "id": "infrastructure",
+      "name": "Infrastructure",
+      "color": "#00BFFF"
+    }
+  ]
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: public/data/tech_tree.json
+--------------------------------------------------------------------------------
+
+
+--------------------------------------------------------------------------------
+FILE: public/data/worlds/tutorial.json
+CATEGORY: JSON
+EXTENSION: .json
+--------------------------------------------------------------------------------
+
+{
+  "worldId": "tutorial",
+  "name": "Getting Started",
+  "description": "Learn the basics of planetary management",
+  "difficulty": 1,
+  "startingResources": {
+    "money": 5000,
+    "researchPoints": 0
+  },
+  "victoryConditions": {
+    "poweredBuildings": 20,
+    "maxPollution": 15,
+    "timeLimit": null
+  },
+  "initialPlanet": {
+    "segments": [
+      {
+        "id": 0,
+        "type": "forest",
+        "treeVariant": "oak_1",
+        "subsurface": {
+          "type": "coal_vein",
+          "fuelRemaining": 100
+        },
+        "building": null,
+        "pollution": 0
+      },
+      {
+        "id": 1,
+        "type": "cleared",
+        "subsurface": {
+          "type": null,
+          "fuelRemaining": 0
+        },
+        "building": {
+          "type": "residential_house_1",
+          "primarySegment": 1,
+          "occupiedSegments": [1],
+          "powered": false,
+          "active": true,
+          "timeBuilt": 0
+        },
+        "pollution": 0
+      },
+      {
+        "id": 2,
+        "type": "forest",
+        "subsurface": {
+          "type": "oil_pocket",
+          "fuelRemaining": 150
+        },
+        "building": null,
+        "pollution": 0
+      },
+      {
+        "id": 3,
+        "type": "forest",
+        "subsurface": {
+          "type": "gas_deposit",
+          "fuelRemaining": 200
+        },
+        "building": null,
+        "pollution": 0
+      },
+      {
+        "id": 4,
+        "type": "cleared",
+        "subsurface": {
+          "type": "geothermal",
+          "fuelRemaining": 10000
+        },
+        "building": null,
+        "pollution": 0
+      },
+      {
+        "id": 5,
+        "type": "forest",
+        "subsurface": {
+          "type": "uranium",
+          "fuelRemaining": 500
+        },
+        "building": null,
+        "pollution": 0
+      }
+    ]
+  },
+  "unlockedTech": ["coal_plant"],
+  "tutorialSteps": [
+    {
+      "trigger": "game_start",
+      "message": "Welcome! Click a forest segment to begin.",
+      "highlightSegment": 0
+    }
+  ]
+}
+
+
+
+--------------------------------------------------------------------------------
+END OF FILE: public/data/worlds/tutorial.json
+--------------------------------------------------------------------------------

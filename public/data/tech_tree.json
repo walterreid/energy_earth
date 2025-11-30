@@ -1,0 +1,75 @@
+{
+  "nodes": [
+    {
+      "id": "coal_plant",
+      "name": "Coal Power",
+      "description": "Basic power generation using coal",
+      "cost": 0,
+      "prerequisites": [],
+      "unlocks": ["power_coal_1"],
+      "branch": "energy"
+    },
+    {
+      "id": "gas_power",
+      "name": "Natural Gas",
+      "description": "Cleaner than coal, 50% less pollution",
+      "cost": 1000,
+      "prerequisites": ["coal_plant"],
+      "unlocks": ["power_gas_1"],
+      "branch": "energy"
+    },
+    {
+      "id": "solar_power",
+      "name": "Solar Energy",
+      "description": "Clean renewable energy from the sun",
+      "cost": 2000,
+      "prerequisites": ["gas_power"],
+      "unlocks": ["power_solar_1"],
+      "branch": "energy"
+    },
+    {
+      "id": "pollution_filter_1",
+      "name": "Basic Filters",
+      "description": "Reduce pollution from all plants by 25%",
+      "cost": 1500,
+      "prerequisites": ["coal_plant"],
+      "unlocks": [],
+      "branch": "pollution",
+      "effect": {
+        "type": "pollution_reduction",
+        "value": 0.25
+      }
+    },
+    {
+      "id": "building_capacity_1",
+      "name": "Efficient Design",
+      "description": "Buildings consume 20% less power",
+      "cost": 1200,
+      "prerequisites": [],
+      "unlocks": [],
+      "branch": "infrastructure",
+      "effect": {
+        "type": "power_efficiency",
+        "value": 0.20
+      }
+    }
+  ],
+  "branches": [
+    {
+      "id": "energy",
+      "name": "Energy Production",
+      "color": "#FFD700"
+    },
+    {
+      "id": "pollution",
+      "name": "Pollution Control",
+      "color": "#00FF00"
+    },
+    {
+      "id": "infrastructure",
+      "name": "Infrastructure",
+      "color": "#00BFFF"
+    }
+  ]
+}
+

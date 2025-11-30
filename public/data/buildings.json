@@ -1,0 +1,85 @@
+{
+  "buildings": [
+    {
+      "id": "residential_house_1",
+      "name": "Small House",
+      "category": "residential",
+      "cost": 1000,
+      "powerConsumption": 1,
+      "incomePerMinute": 50,
+      "pollutionPerMinute": 0,
+      "segmentsOccupied": 1,
+      "primarySegment": null,
+      "occupiedSegments": [],
+      "image": "surface/buildings/residential/house_1.png",
+      "requiresTech": null
+    },
+    {
+      "id": "residential_house_2",
+      "name": "Large House",
+      "category": "residential",
+      "cost": 2500,
+      "powerConsumption": 1,
+      "incomePerMinute": 150,
+      "pollutionPerMinute": 0,
+      "segmentsOccupied": 1,
+      "image": "surface/buildings/residential/house_2.png",
+      "requiresTech": "habitation_1"
+    },
+    {
+      "id": "residential_apartment",
+      "name": "Apartment Complex",
+      "category": "residential",
+      "cost": 5000,
+      "powerConsumption": 2,
+      "incomePerMinute": 400,
+      "pollutionPerMinute": 0.1,
+      "segmentsOccupied": 1,
+      "image": "surface/buildings/residential/apartment.png",
+      "requiresTech": "habitation_2"
+    },
+    {
+      "id": "power_coal_1",
+      "name": "Coal Plant",
+      "category": "power",
+      "cost": 2500,
+      "powerGeneration": 5,
+      "powerRange": 3,
+      "pollutionPerMinute": 2,
+      "fuelType": "coal",
+      "fuelConsumptionRate": 1.0,
+      "segmentsOccupied": 2,
+      "image": "surface/buildings/power/coal_plant.png",
+      "requiresTech": "coal_plant"
+    },
+    {
+      "id": "power_gas_1",
+      "name": "Gas Plant",
+      "category": "power",
+      "cost": 4000,
+      "powerGeneration": 5,
+      "powerRange": 3,
+      "pollutionPerMinute": 1,
+      "fuelType": "gas",
+      "fuelConsumptionRate": 1.0,
+      "segmentsOccupied": 2,
+      "image": "surface/buildings/power/gas_plant.png",
+      "requiresTech": "gas_power"
+    },
+    {
+      "id": "power_solar_1",
+      "name": "Solar Farm",
+      "category": "power",
+      "cost": 5000,
+      "powerGeneration": 3,
+      "powerRange": 2,
+      "pollutionPerMinute": 0,
+      "fuelType": null,
+      "fuelConsumptionRate": 0,
+      "segmentsOccupied": 2,
+      "image": "surface/buildings/power/solar_farm.png",
+      "requiresTech": "solar_power"
+    }
+  ]
+}
+
